@@ -1,0 +1,26 @@
+# Python & Virtual Environments
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Node & Frontend Build
+node_modules/
+dist/
+build/
+.vite/
+
+# Runtime Uploads & Generated Artifacts
+ForgeShield/backend/uploads/
+ForgeShield/backend/output/
+*.page0.png
+test_output_temp/
+test_edit_attr_temp/
+
+# Environment & OS
+.env
+.env.local
+.DS_Store
+Thumbs.db

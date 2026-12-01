@@ -235,15 +235,26 @@ def extract_key_fields(raw_text: str, doc_type: str, ocr_data: dict | None = Non
     _extract_names(lines, fields, doc_type)
 
     # Extract Income / Amount heuristics
-    _extract_amounts(raw_text, fields)
+    _extract_amounts(raw_text, fields, doc_type)
 
     # Extract Date heuristics
     dates = DATE_PATTERN.findall(raw_text)
     if dates:
         fields["dates_found"] = dates[:5]
         fields["doc_date"] = dates[0]
-        fields["dob"] = dates[0]
-        fields["date_of_birth"] = dates[0]
+
+    # Only extract DOB when an explicit DOB/Birth label is present
+    if not fields.get("dob"):
+        for idx, line in enumerate(lines):
+            line_up = line.upper()
+            if any(kw in line_up for kw in ["DOB", "DATE OF BIRTH", "YEAR OF BIRTH"]):
+                m = DATE_PATTERN.search(line)
+                if not m and idx + 1 < len(lines):
+                    m = DATE_PATTERN.search(lines[idx + 1])
+                if m:
+                    fields["dob"] = m.group(0)
+                    fields["date_of_birth"] = m.group(0)
+                    break
 
     return fields
 
@@ -305,9 +316,26 @@ def _detect_text_insertion_anomalies(word_boxes: list[dict]) -> list[dict]:
 
 
 def _extract_names(lines: list[str], fields: dict, doc_type: str = "unknown"):
+    # 0. Land record / sale deed: prefer BUYER / APPLICANT / PURCHASER over SELLER
+    if doc_type in ("land_record", "legal_document"):
+        in_buyer_section = False
+        for i, line in enumerate(lines[:35]):
+            line_upper = line.upper()
+            if any(sec in line_upper for sec in ["BUYER", "APPLICANT", "PURCHASER", "OWNER"]):
+                in_buyer_section = True
+            elif any(sec in line_upper for sec in ["SELLER", "VENDOR"]):
+                in_buyer_section = False
+            if in_buyer_section and "NAME" in line_upper:
+                parts = line.split(":", 1)
+                if len(parts) > 1 and len(parts[1].strip()) >= 3:
+                    name_val = parts[1].strip()
+                    fields["owner_name"] = name_val
+                    fields["account_holder_name"] = name_val
+                    return
+
     # 1. Standard keyword-based name extraction
     found_keyword_name = False
-    for i, line in enumerate(lines[:15]):
+    for i, line in enumerate(lines[:25]):
         line_upper = line.upper()
         if any(kw in line_upper for kw in ["NAME", "ACCOUNT HOLDER", "EMPLOYEE NAME", "APPLICANT"]):
             parts = line.split(":", 1)
@@ -327,6 +355,19 @@ def _extract_names(lines: list[str], fields: dict, doc_type: str = "unknown"):
             parts = line.split(":", 1)
             if len(parts) > 1 and len(parts[1].strip()) >= 3:
                 fields["father_name"] = parts[1].strip()
+
+    # Extract employer on salary slips when present in header or label
+    if doc_type in ("salary_slip", "itr") and not fields.get("employer"):
+        for line in lines[:10]:
+            line_up = line.upper()
+            if any(kw in line_up for kw in ["EMPLOYER", "COMPANY", "ORGANISATION", "ORGANIZATION"]) and ":" in line:
+                val = line.split(":", 1)[1].strip()
+                if len(val) >= 3:
+                    fields["employer"] = val
+                    break
+            elif any(suffix in line_up for suffix in ["PRIVATE LIMITED", "PVT LTD", "PVT. LTD", "LIMITED", "LLP", "SOLUTIONS", "TECHNOLOGIES"]):
+                fields["employer"] = line.strip()
+                break
 
     # 2. Aadhaar-specific name extraction (Aadhaar cards lack a "Name:" label prefix)
     if not found_keyword_name and doc_type in ("aadhaar_card", "aadhaar"):
@@ -413,8 +454,10 @@ def _extract_names(lines: list[str], fields: dict, doc_type: str = "unknown"):
                         fields["doc_date"] = m.group(0)
 
 
-def _extract_amounts(raw_text: str, fields: dict):
-    matches = AMOUNT_PATTERN.findall(raw_text)
+def _extract_amounts(raw_text: str, fields: dict, doc_type: str = "unknown"):
+    # Strip Indian 6-digit pincodes (e.g. "Bengaluru - 560001") so they are not parsed as currency amounts
+    sanitized_text = re.sub(r"(?:[-,]\s*|\bpin\s*[:\-]?\s*)[1-9]\d{5}\b", "", raw_text, flags=re.IGNORECASE)
+    matches = AMOUNT_PATTERN.findall(sanitized_text)
     amounts = []
     for m in matches:
         val_str = m[0] or m[1] or m[2]
@@ -430,4 +473,5 @@ def _extract_amounts(raw_text: str, fields: dict):
     if amounts:
         fields["amounts_found"] = amounts
         fields["max_amount"] = max(amounts)
-        fields["income"] = max(amounts)
+        if doc_type not in ("land_record", "bank_statement", "pan_card", "aadhaar_card", "driving_license"):
+            fields["income"] = max(amounts)

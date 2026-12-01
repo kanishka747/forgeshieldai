@@ -49,6 +49,29 @@ def extract_bank_statement_fields(ocr_fields: dict[str, Any]) -> dict[str, Any]:
     months_covered = _estimate_months(dates)
     avg_monthly_credit = total_credits / months_covered if months_covered and total_credits else None
 
+    # Explicit "Average Monthly Credit" line takes precedence if present
+    avg_match = re.search(
+        r"average\s+monthly\s+credit\s*[:\-]?\s*(?:₹|Rs\.?|INR)?\s*(\d{1,3}(?:,\d{2,3})*(?:\.\d{2})?)",
+        text,
+        re.IGNORECASE,
+    )
+    if avg_match:
+        try:
+            avg_monthly_credit = float(avg_match.group(1).replace(",", ""))
+        except ValueError:
+            pass
+
+    total_cred_match = re.search(
+        r"total\s+credits?(?:\s*\([^)]+\))?\s*[:\-]?\s*(?:₹|Rs\.?|INR)?\s*(\d{1,3}(?:,\d{2,3})*(?:\.\d{2})?)",
+        text,
+        re.IGNORECASE,
+    )
+    if total_cred_match:
+        try:
+            total_credits = float(total_cred_match.group(1).replace(",", ""))
+        except ValueError:
+            pass
+
     # Detect EMI payments
     emi_payments = []
     for line in lines:

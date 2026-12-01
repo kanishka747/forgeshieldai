@@ -51,6 +51,9 @@ def run_benfords_analysis(text: str) -> dict | None:
                 val = float(val_str)
             else:
                 val = int(val_str)
+                # Skip standalone 4-digit years and 9+ digit ID/account numbers
+                if 1990 <= val <= 2035 or len(val_str) >= 9:
+                    continue
             
             # Look at values >= 100 to avoid small formatting counts/index numbers
             if val >= 100:

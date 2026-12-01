@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 # Regex pattern to match amounts
 AMOUNT_PATTERN = re.compile(r'(?:Rs\.?|₹|INR)?\s*([\d,]+(?:\.\d{2})?)', re.IGNORECASE)
 
-def check_numeric_entropy(text: str) -> list[dict]:
+def check_numeric_entropy(text: str, doc_type: str = "unknown") -> list[dict]:
     """
     Scans document text for suspicious numeric entropy and amount patterns.
     """
@@ -36,6 +36,8 @@ def check_numeric_entropy(text: str) -> list[dict]:
                 val = float(val_str)
             else:
                 val = int(val_str)
+                if 1990 <= val <= 2035 or len(val_str) >= 9:
+                    continue
             
             # Focus on values >= 1000 to analyze actual transaction amounts
             if val >= 1000:
@@ -46,9 +48,10 @@ def check_numeric_entropy(text: str) -> list[dict]:
     if not amounts:
         return signals
 
-    # 1. High frequency repetition check
+    # 1. High frequency repetition check (bank statements naturally have monthly recurring EMIs/salaries)
+    min_repeat = 7 if doc_type == "bank_statement" else 3
     freq = collections.Counter(amounts)
-    duplicates = [(amt, cnt) for amt, cnt in freq.items() if cnt >= 3 and amt > 10000]
+    duplicates = [(amt, cnt) for amt, cnt in freq.items() if cnt >= min_repeat and amt > 10000]
     
     if duplicates:
         worst = max(duplicates, key=lambda x: x[1])
