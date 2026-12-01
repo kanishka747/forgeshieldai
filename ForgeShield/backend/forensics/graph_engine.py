@@ -221,21 +221,58 @@ def _build_graph_data(focus_node: str | None) -> dict[str, Any]:
     nodes = []
     for node_id, data in G.nodes(data=True):
         node_type = data.get("type", "unknown")
+        risk_flags: list[str] = []
+
+        if node_type == "asset":
+            pledging_cases = {
+                d.get("case_id")
+                for _, _, d in _GRAPH.in_edges(node_id, data=True)
+                if d.get("rel") == "PLEDGES"
+            }
+            if len(pledging_cases) > 1 or data.get("double_pledged"):
+                risk_flags.append("DOUBLE_PLEDGED")
+
+        if node_type == "employer" and data.get("shell_company_signal"):
+            risk_flags.append("SHELL_COMPANY")
+
+        if node_type == "applicant":
+            has_mismatch = any(
+                d.get("rel") == "IDENTITY_MISMATCH"
+                for _, _, d in list(_GRAPH.out_edges(node_id, data=True)) + list(_GRAPH.in_edges(node_id, data=True))
+            )
+            if has_mismatch or data.get("fraud_flagged"):
+                risk_flags.append("FRAUD_CONFLICT")
+
+        color = "#EF4444" if risk_flags else _node_color(node_type)
         nodes.append({
             "id": node_id,
             "label": _node_label(node_id, data),
             "type": node_type,
-            "color": _node_color(node_type),
+            "color": color,
+            "risk_flags": risk_flags,
             "data": {k: v for k, v in data.items() if k not in ("type",)},
         })
 
     links = []
     for u, v, data in G.edges(data=True):
+        rel = data.get("rel", "RELATED")
+        is_risk = rel in ("IDENTITY_MISMATCH",)
+        if rel == "PLEDGES":
+            pledging_cases = {
+                d.get("case_id")
+                for _, _, d in _GRAPH.in_edges(v, data=True)
+                if d.get("rel") == "PLEDGES"
+            }
+            if len(pledging_cases) > 1 or G.nodes.get(v, {}).get("double_pledged"):
+                is_risk = True
+        if rel == "EMPLOYED_BY" and G.nodes.get(v, {}).get("shell_company_signal"):
+            is_risk = True
         links.append({
             "source": u,
             "target": v,
-            "label": data.get("rel", "RELATED"),
+            "label": rel,
             "case_id": data.get("case_id"),
+            "is_risk": is_risk,
         })
 
     return {"nodes": nodes, "links": links}

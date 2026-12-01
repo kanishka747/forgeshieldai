@@ -32,6 +32,7 @@ async def get_fraud_rings(request: Request):
     employer_map: dict[str, list[dict]] = {}   # employer_name → [cases]
     address_map:  dict[str, list[dict]] = {}   # normalized_address → [cases]
     pan_map:      dict[str, list[dict]] = {}   # PAN → [cases] (loan stacking)
+    asset_map:    dict[str, list[dict]] = {}   # asset survey_no → [cases] (double pledging)
 
     for case_id, case in cases.items():
         analysis = case.get("analysis")
@@ -56,25 +57,38 @@ async def get_fraud_rings(request: Request):
             "verdict": verdict,
         }
 
-        for node in nodes:
-            if node.get("type") == "employer":
-                emp_name = node.get("label", "").strip().upper()
+        node_lookup = {n.get("id"): n for n in nodes}
+
+        # Check applicant PAN directly from the case (avoids counting guarantors from 2-hop ego graphs)
+        app_pan = (case.get("applicant_pan") or "").strip().upper()
+        if app_pan and not app_pan.startswith("UNK"):
+            pan_map.setdefault(app_pan, [])
+            if not any(c["case_id"] == case_id for c in pan_map[app_pan]):
+                pan_map[app_pan].append(case_summary)
+
+        # Check direct case-owned edges (EMPLOYED_BY, PLEDGES) so 2-hop neighbors aren't misattributed
+        for link in links:
+            link_cid = link.get("case_id")
+            if link_cid and link_cid != case_id:
+                continue
+            rel = link.get("label") or link.get("rel")
+            tgt_node = node_lookup.get(link.get("target"))
+            if not tgt_node:
+                continue
+
+            if rel == "EMPLOYED_BY" and tgt_node.get("type") == "employer":
+                emp_name = tgt_node.get("label", "").strip().upper()
                 if emp_name and len(emp_name) > 3:
-                    if emp_name not in employer_map:
-                        employer_map[emp_name] = []
-                    # Avoid duplicate case entries
+                    employer_map.setdefault(emp_name, [])
                     if not any(c["case_id"] == case_id for c in employer_map[emp_name]):
                         employer_map[emp_name].append(case_summary)
 
-            if node.get("type") == "applicant":
-                node_id = node.get("id", "")
-                if node_id.startswith("APPLICANT:") and len(node_id) > 15:
-                    pan = node_id.replace("APPLICANT:", "")
-                    if pan and not pan.startswith("UNK"):
-                        if pan not in pan_map:
-                            pan_map[pan] = []
-                        if not any(c["case_id"] == case_id for c in pan_map[pan]):
-                            pan_map[pan].append(case_summary)
+            if rel == "PLEDGES" and tgt_node.get("type") == "asset":
+                asset_key = tgt_node.get("label", "").strip() or tgt_node.get("id", "")
+                if asset_key:
+                    asset_map.setdefault(asset_key, [])
+                    if not any(c["case_id"] == case_id for c in asset_map[asset_key]):
+                        asset_map[asset_key].append(case_summary)
 
         # Pull address from extracted fields in document_reports
         doc_reports = analysis.get("document_reports", [])
@@ -90,6 +104,25 @@ async def get_fraud_rings(request: Request):
 
     # ── Detect rings: entities appearing in 2+ cases ──────────────────
     rings: list[dict] = []
+
+    for asset_name, case_list in asset_map.items():
+        if len(case_list) >= 2:
+            total_exposure = sum(c["loan_amount"] for c in case_list)
+            rings.append({
+                "ring_id": f"ASSET-{asset_name[:20]}",
+                "ring_type": "DOUBLE_PLEDGED_ASSET",
+                "ring_type_label": "Double-Pledged Collateral",
+                "shared_entity": asset_name,
+                "description": (
+                    f"Collateral asset '{asset_name}' is pledged across {len(case_list)} separate loan applications. "
+                    f"Re-pledging the same property across branches is a critical collateral fraud indicator."
+                ),
+                "severity": "HIGH",
+                "case_count": len(case_list),
+                "cases": case_list[:10],
+                "total_loan_exposure": total_exposure,
+                "detected_at": datetime.utcnow().isoformat(),
+            })
 
     for emp_name, case_list in employer_map.items():
         if len(case_list) >= 2:

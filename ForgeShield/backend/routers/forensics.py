@@ -512,7 +512,7 @@ async def _run_full_analysis(
     if consistency_result.get("critical_identity_mismatch"):
         critical_identity_mismatch = True
 
-    entities = _build_entities_from_docs(case, processed_docs)
+    entities = _build_entities_from_docs(case, processed_docs, identity_verification)
     graph_result = analyze_relationships(case["case_id"], entities)
 
     # ── Compliance Check ──
@@ -628,9 +628,45 @@ async def _run_full_analysis(
     return report
 
 
-def _build_entities_from_docs(case: dict, processed_docs: list[dict]) -> dict:
+def _build_entities_from_docs(
+    case: dict,
+    processed_docs: list[dict],
+    identity_verification: dict | None = None,
+) -> dict:
+    declared = case.get("declared_details") or {}
+    applicant_addr = declared.get("registered_address") or declared.get("land_location") or ""
+    employer_name = declared.get("employer_name") or declared.get("company_name") or ""
+    employer_addr = ""
+    survey_no = declared.get("survey_numbers") or ""
+    asset_val = case.get("loan_amount", 0)
+    conflicts: list[dict] = []
+
+    for doc in processed_docs:
+        fields = doc.get("fields", {})
+        if not applicant_addr and fields.get("address"):
+            applicant_addr = fields["address"]
+        if not employer_name and fields.get("employer"):
+            employer_name = fields["employer"]
+        if not survey_no and fields.get("survey_no"):
+            survey_no = fields["survey_no"]
+        if fields.get("declared_value"):
+            asset_val = fields["declared_value"]
+
+    if identity_verification and identity_verification.get("critical_identity_mismatch"):
+        for m in identity_verification.get("mismatched_fields", []):
+            if m.get("field") == "Applicant Name" and m.get("valueB"):
+                conflicts.append({"name": m["valueB"]})
+
     entities = {
-        "applicant": {"name": case.get("applicant_name", "Unknown"), "pan": case.get("applicant_pan", "")},
-        "employer": {}, "asset": {}, "guarantors": [], "conflicts": [],
+        "applicant": {
+            "name": case.get("applicant_name", "Unknown"),
+            "pan": case.get("applicant_pan") or f"UNK-{case.get('case_id', '')}",
+            "address": applicant_addr,
+            "fraud_flagged": bool(conflicts),
+        },
+        "employer": {"name": employer_name, "address": employer_addr} if employer_name else {},
+        "asset": {"name": f"Survey {survey_no}", "survey_no": survey_no, "value": asset_val} if survey_no else {},
+        "guarantors": [],
+        "conflicts": conflicts,
     }
     return entities

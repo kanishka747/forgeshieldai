@@ -537,4 +537,93 @@ def get_prepopulated_cases() -> dict[str, dict]:
         }
     }
 
+    # ── Ingest all prepopulated cases into NetworkX Relationship Graph ──
+    from forensics.graph_engine import add_case_to_graph, _build_graph_data, reset_graph
+    reset_graph()
+
+    case_entities = {
+        c1_id: {
+            "applicant": {"name": "Rajesh Kumar", "pan": "ABCDE1234F", "address": "45/2 Jayanagar, Bengaluru"},
+            "employer": {"name": "Greentech Solutions", "address": "42 MG Road, Bengaluru"},
+            "asset": {"name": "Survey 142/3A (Whitefield)", "survey_no": "142/3A", "address": "Whitefield, Bengaluru", "value": 4500000},
+            "guarantors": [{"name": "Amit Patel", "pan": "JKLMN4321A"}],
+        },
+        c2_id: {
+            "applicant": {"name": "Priya Sharma", "pan": "XYZSP9876C", "address": "14 Connaught Place, New Delhi"},
+            "employer": {"name": "Infosys BPM Ltd", "address": "Electronics City, Bengaluru"},
+            "asset": {},
+            "guarantors": [],
+        },
+        c3_id: {
+            "applicant": {"name": "Srinivas Rao", "pan": "PPQQR5566K", "address": "Plot 44, Madhapur, HITEC City, Hyderabad", "fraud_flagged": True},
+            "employer": {"name": "Rao Tech Consulting", "address": "Plot 44, Madhapur, HITEC City, Hyderabad"},
+            "asset": {},
+            "guarantors": [{"name": "Rajesh Kumar", "pan": "ABCDE1234F"}],
+        },
+        c4_id: {
+            "applicant": {"name": "Amit Patel", "pan": "JKLMN4321A", "address": "18 Nariman Point, Mumbai"},
+            "employer": {"name": "WestCoast Logistics", "address": "Andheri East, Mumbai"},
+            "asset": {},
+            "guarantors": [{"name": "Srinivas Rao", "pan": "PPQQR5566K"}],
+        },
+        c5_id: {
+            "applicant": {"name": "Karan Malhotra", "pan": "DDFFF4499M", "address": "92 Karol Bagh, New Delhi", "fraud_flagged": True},
+            "employer": {"name": "Malhotra Exports", "address": "Okhla Phase II, New Delhi"},
+            "asset": {"name": "Survey 142/3A (Whitefield)", "survey_no": "142/3A", "address": "Whitefield, Bengaluru", "value": 8500000},
+            "guarantors": [],
+        },
+        c6_id: {
+            "applicant": {"name": "Ananya Hegde", "pan": "HHGGE9876C", "address": "22 Indiranagar, Bengaluru"},
+            "employer": {"name": "Greentech Solutions", "address": "42 MG Road, Bengaluru"},
+            "asset": {"name": "Survey 210/4C (Indiranagar)", "survey_no": "210/4C", "address": "Indiranagar, Bengaluru", "value": 3500000},
+            "guarantors": [],
+        },
+        c7_id: {
+            "applicant": {"name": "Vikram Singh", "pan": "VVSIN1122D", "address": "71 Bandra West, Mumbai"},
+            "employer": {"name": "Tata Consultancy Services", "address": "Powai, Mumbai"},
+            "asset": {},
+            "guarantors": [],
+        },
+        c8_id: {
+            "applicant": {"name": "Sneha Reddy", "pan": "SSRED8833F", "address": "Plot 44, Madhapur, HITEC City, Hyderabad"},
+            "employer": {"name": "Rao Tech Consulting", "address": "Plot 44, Madhapur, HITEC City, Hyderabad"},
+            "asset": {"name": "Survey 88/2B (Jubilee Hills)", "survey_no": "88/2B", "address": "Jubilee Hills, Hyderabad", "value": 9500000},
+            "guarantors": [],
+        },
+        c9_id: {
+            "applicant": {"name": "Rohan Das", "pan": "RRRDAS7733M", "address": "12 T Nagar, Chennai"},
+            "employer": {"name": "Rao Tech Consulting", "address": "Plot 44, Madhapur, HITEC City, Hyderabad"},
+            "asset": {},
+            "guarantors": [],
+        },
+        c10_id: {
+            "applicant": {"name": "Meera Nair", "pan": "MMNAIR4433D", "address": "5 Adyar, Chennai"},
+            "employer": {"name": "Anna University Research", "address": "Guindy, Chennai"},
+            "asset": {},
+            "guarantors": [{"name": "Vikram Singh", "pan": "VVSIN1122D"}],
+        },
+    }
+
+    # First pass: add all entities so multi-case edges (double-pledging, guarantor loops) exist
+    for cid, ent in case_entities.items():
+        add_case_to_graph(cid, ent)
+        # Ensure document_reports carry address for cross-case address ring detection
+        addr = ent["applicant"].get("address")
+        if addr and cases[cid]["analysis"] is not None:
+            docs = cases[cid]["analysis"].setdefault("document_reports", [])
+            if not docs:
+                docs.append({
+                    "filename": (cases[cid].get("documents") or ["application_kyc.pdf"])[0],
+                    "type": "kyc_profile",
+                    "authenticity_score": cases[cid]["analysis"]["authenticity_score"],
+                    "extracted_fields": {"address": addr, "owner_name": ent["applicant"]["name"]},
+                })
+            else:
+                docs[0].setdefault("extracted_fields", {})["address"] = addr
+
+    # Second pass: build per-case graph_data with full multi-case conflict highlights
+    for cid, ent in case_entities.items():
+        pan = ent["applicant"]["pan"]
+        cases[cid]["analysis"]["graph_data"] = _build_graph_data(f"APPLICANT:{pan}")
+
     return cases

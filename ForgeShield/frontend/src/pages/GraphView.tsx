@@ -1,10 +1,25 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Info, AlertTriangle, Users, Link2 } from "lucide-react";
+import { forceSimulation, forceLink, forceManyBody, forceCenter, forceCollide } from "d3-force";
 import { casesApi, intelligenceApi, type FraudRing } from "../api/client";
 
-interface GraphNode { id: string; label: string; type: string; color: string; x?: number; y?: number; }
-interface GraphLink { source: string; target: string; label: string; }
+interface GraphNode {
+  id: string;
+  label: string;
+  type: string;
+  color: string;
+  risk_flags?: string[];
+  x?: number;
+  y?: number;
+}
+interface GraphLink {
+  source: string;
+  target: string;
+  label: string;
+  case_id?: string;
+  is_risk?: boolean;
+}
 
 export default function GraphView() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -15,60 +30,69 @@ export default function GraphView() {
   const [fraudRings, setFraudRings] = useState<FraudRing[]>([]);
   const [ringsLoading, setRingsLoading] = useState(true);
   const [expandedRing, setExpandedRing] = useState<string | null>(null);
+  const [spotlightIds, setSpotlightIds] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     const load = async () => {
       try {
         const c = await casesApi.list();
 
-        // Aggregate all graph data from all analyzed cases
+        // Aggregate and deduplicate all graph data from all analyzed cases
         const allNodes: Map<string, GraphNode> = new Map();
-        const allLinks: GraphLink[] = [];
+        const linkMap: Map<string, GraphLink> = new Map();
 
         c.forEach(caseItem => {
           if (caseItem.analysis?.graph_data) {
             caseItem.analysis.graph_data.nodes.forEach((n: any) => {
-              if (!allNodes.has(n.id)) {
-                allNodes.set(n.id, { ...n });
-              }
+              const existing = allNodes.get(n.id);
+              const mergedFlags = Array.from(new Set([...(existing?.risk_flags || []), ...(n.risk_flags || [])]));
+              const isFraud = existing?.color === "#EF4444" || n.color === "#EF4444" || mergedFlags.length > 0;
+              allNodes.set(n.id, {
+                ...(existing || {}),
+                ...n,
+                risk_flags: mergedFlags,
+                color: isFraud ? "#EF4444" : n.color,
+              });
             });
-            allLinks.push(...caseItem.analysis.graph_data.links);
+            caseItem.analysis.graph_data.links.forEach((l: any) => {
+              const src = typeof l.source === "string" ? l.source : l.source?.id;
+              const tgt = typeof l.target === "string" ? l.target : l.target?.id;
+              const key = `${src}|${l.label}|${tgt}`;
+              const prev = linkMap.get(key);
+              linkMap.set(key, {
+                source: src,
+                target: tgt,
+                label: l.label,
+                case_id: l.case_id,
+                is_risk: Boolean(prev?.is_risk || l.is_risk),
+              });
+            });
           }
         });
 
-        // If no graph data yet, show demo graph
-        if (allNodes.size === 0) {
-          const demoNodes: GraphNode[] = [
-            { id: "A:ABCDE1234F", label: "Rajesh Kumar", type: "applicant", color: "#3B82F6" },
-            { id: "E:GREENTECH", label: "Greentech Solutions", type: "employer", color: "#10B981" },
-            { id: "S:142/3A", label: "Survey 142/3A\nWhitefield", type: "asset", color: "#F59E0B" },
-            { id: "A:FGHIJ5678K", label: "Suresh Rao\n(Guarantor)", type: "applicant", color: "#3B82F6" },
-            { id: "A:LMNOP9012Q", label: "Priya Sharma", type: "applicant", color: "#3B82F6" },
-            { id: "E:TECHCORP", label: "TechCorp India", type: "employer", color: "#10B981" },
-            { id: "S:OLD/PLEDGED", label: "Survey 88/2B\n⚠️ Double Pledged", type: "asset", color: "#EF4444" },
-          ];
-          const demoLinks: GraphLink[] = [
-            { source: "A:ABCDE1234F", target: "E:GREENTECH", label: "EMPLOYED_BY" },
-            { source: "A:ABCDE1234F", target: "S:142/3A", label: "PLEDGES" },
-            { source: "A:ABCDE1234F", target: "A:FGHIJ5678K", label: "GUARANTEED_BY" },
-            { source: "A:LMNOP9012Q", target: "E:TECHCORP", label: "EMPLOYED_BY" },
-            { source: "A:LMNOP9012Q", target: "S:OLD/PLEDGED", label: "PLEDGES" },
-            { source: "A:FGHIJ5678K", target: "S:OLD/PLEDGED", label: "PLEDGES" },
-          ];
-          demoNodes.forEach(n => allNodes.set(n.id, n));
-          allLinks.push(...demoLinks);
-        }
-
+        const allLinks = Array.from(linkMap.values());
         const nodeArr = Array.from(allNodes.values());
-        // Layout nodes in a circle
-        const centerX = 400, centerY = 300, radius = 220;
-        nodeArr.forEach((n, i) => {
-          const angle = (i / nodeArr.length) * 2 * Math.PI;
-          n.x = centerX + radius * Math.cos(angle);
-          n.y = centerY + radius * Math.sin(angle);
+
+        // Run deterministic d3-force layout for clean cluster separation
+        const simNodes = nodeArr.map(n => ({ ...n }));
+        const simLinks = allLinks.map(l => ({ ...l }));
+
+        const sim = forceSimulation(simNodes as any)
+          .force("link", forceLink(simLinks as any).id((d: any) => d.id).distance(135).strength(0.8))
+          .force("charge", forceManyBody().strength(-420))
+          .force("center", forceCenter(460, 320))
+          .force("collide", forceCollide(48))
+          .stop();
+
+        for (let i = 0; i < 220; i++) sim.tick();
+
+        // Clamp within canvas padding
+        simNodes.forEach((n: any) => {
+          n.x = Math.max(70, Math.min(850, n.x || 460));
+          n.y = Math.max(60, Math.min(570, n.y || 320));
         });
 
-        setNodes(nodeArr);
+        setNodes(simNodes);
         setLinks(allLinks);
       } catch (e) {
         console.error(e);
@@ -87,50 +111,89 @@ export default function GraphView() {
       .finally(() => setRingsLoading(false));
   }, []);
 
-  // Simple canvas renderer
+  // Enhanced canvas renderer with fraud-risk highlighting & arrowheads
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || nodes.length === 0) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const isDark = document.documentElement.getAttribute("data-theme") !== "light";
+    const labelTextColor = isDark ? "#f1f5f9" : "#0f172a";
+    const edgeLabelColor = isDark ? "rgba(203,213,225,0.75)" : "rgba(51,65,85,0.85)";
     const nodeMap = new Map(nodes.map(n => [n.id, n]));
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Draw links
+    // Draw links with directional arrowheads
     links.forEach(link => {
       const src = nodeMap.get(typeof link.source === "string" ? link.source : (link.source as any).id);
       const tgt = nodeMap.get(typeof link.target === "string" ? link.target : (link.target as any).id);
       if (!src || !tgt || !src.x || !src.y || !tgt.x || !tgt.y) return;
 
+      const involvesSpotlight = spotlightIds.size > 0 && (spotlightIds.has(src.id) || spotlightIds.has(tgt.id));
+      const isFraudEdge = Boolean(link.is_risk || src.color === "#EF4444" || tgt.color === "#EF4444");
+      const dimmed = spotlightIds.size > 0 && !involvesSpotlight;
+
+      ctx.save();
       ctx.beginPath();
+      if (isFraudEdge) ctx.setLineDash([6, 4]);
       ctx.moveTo(src.x, src.y);
       ctx.lineTo(tgt.x, tgt.y);
-      ctx.strokeStyle = link.label === "PLEDGES" && link.label === "PLEDGES" ? "rgba(239,68,68,0.4)" : "rgba(99,102,241,0.3)";
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = dimmed
+        ? "rgba(148,163,184,0.12)"
+        : isFraudEdge
+        ? "rgba(239,68,68,0.75)"
+        : "rgba(37,99,235,0.45)";
+      ctx.lineWidth = isFraudEdge ? 2.2 : 1.5;
       ctx.stroke();
 
+      // Arrowhead near target node
+      const angle = Math.atan2(tgt.y - src.y, tgt.x - src.x);
+      const ax = tgt.x - Math.cos(angle) * 19;
+      const ay = tgt.y - Math.sin(angle) * 19;
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(ax - 7 * Math.cos(angle - Math.PI / 6), ay - 7 * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(ax - 7 * Math.cos(angle + Math.PI / 6), ay - 7 * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fillStyle = dimmed ? "rgba(148,163,184,0.12)" : isFraudEdge ? "#EF4444" : "#3B82F6";
+      ctx.fill();
+
       // Link label
-      const mx = (src.x + tgt.x) / 2;
-      const my = (src.y + tgt.y) / 2;
-      ctx.fillStyle = "rgba(148,163,184,0.6)";
-      ctx.font = "10px Inter";
-      ctx.textAlign = "center";
-      ctx.fillText(link.label, mx, my - 4);
+      if (!dimmed) {
+        const mx = (src.x + tgt.x) / 2;
+        const my = (src.y + tgt.y) / 2;
+        ctx.fillStyle = isFraudEdge ? "#f87171" : edgeLabelColor;
+        ctx.font = `${isFraudEdge ? "bold " : ""}9.5px Inter`;
+        ctx.textAlign = "center";
+        ctx.fillText(link.label, mx, my - 5);
+      }
+      ctx.restore();
     });
 
     // Draw nodes
     nodes.forEach(node => {
       if (!node.x || !node.y) return;
       const isSelected = selectedNode?.id === node.id;
+      const isFraudNode = node.color === "#EF4444" || (node.risk_flags && node.risk_flags.length > 0);
+      const isSpotlit = spotlightIds.size === 0 || spotlightIds.has(node.id);
 
-      // Glow
-      if (isSelected) {
+      ctx.save();
+      if (!isSpotlit) ctx.globalAlpha = 0.25;
+
+      // Danger / Selection Halo
+      if (isSelected || isFraudNode) {
         ctx.beginPath();
-        ctx.arc(node.x, node.y, 22, 0, 2 * Math.PI);
-        ctx.fillStyle = node.color + "44";
+        ctx.arc(node.x, node.y, isSelected ? 24 : 21, 0, 2 * Math.PI);
+        ctx.fillStyle = isFraudNode ? "rgba(239,68,68,0.22)" : node.color + "33";
         ctx.fill();
+        if (isFraudNode) {
+          ctx.strokeStyle = "rgba(239,68,68,0.65)";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
       }
 
       // Node circle
@@ -138,20 +201,30 @@ export default function GraphView() {
       ctx.arc(node.x, node.y, 14, 0, 2 * Math.PI);
       ctx.fillStyle = node.color;
       ctx.fill();
-      ctx.strokeStyle = isSelected ? "white" : node.color + "88";
-      ctx.lineWidth = isSelected ? 2.5 : 1;
+      ctx.strokeStyle = isSelected ? (isDark ? "#ffffff" : "#0f172a") : node.color + "aa";
+      ctx.lineWidth = isSelected ? 2.5 : 1.5;
       ctx.stroke();
 
+      // Fraud warning tag above flagged nodes
+      if (isFraudNode) {
+        ctx.fillStyle = "#EF4444";
+        ctx.font = "bold 9px Inter";
+        ctx.textAlign = "center";
+        const tag = node.risk_flags?.[0] ? `⚠ ${node.risk_flags[0].replace(/_/g, " ")}` : "⚠ FRAUD RISK";
+        ctx.fillText(tag, node.x, node.y - 24);
+      }
+
       // Node label
-      ctx.fillStyle = "#f1f5f9";
-      ctx.font = `${isSelected ? "bold " : ""}11px Inter`;
+      ctx.fillStyle = labelTextColor;
+      ctx.font = `${isSelected || isFraudNode ? "bold " : ""}11px Inter`;
       ctx.textAlign = "center";
       const lines = node.label.split("\n");
       lines.forEach((line, li) => {
-        ctx.fillText(line, node.x!, node.y! + 26 + li * 13);
+        ctx.fillText(line, node.x!, node.y! + 27 + li * 13);
       });
+      ctx.restore();
     });
-  }, [nodes, links, selectedNode]);
+  }, [nodes, links, selectedNode, spotlightIds]);
 
   const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
@@ -212,8 +285,8 @@ export default function GraphView() {
           ) : (
             <canvas
               ref={canvasRef}
-              width={800}
-              height={600}
+              width={920}
+              height={640}
               style={{ width: "100%", height: "auto", display: "block", cursor: "pointer" }}
               onClick={handleCanvasClick}
             />
@@ -240,15 +313,20 @@ export default function GraphView() {
                 <div style={{ fontWeight: 600, fontSize: 12, marginBottom: 8, color: "var(--text-secondary)" }}>
                   RELATIONSHIPS
                 </div>
-                {links.filter(l => l.source === selectedNode.id || l.target === selectedNode.id).map((l, i) => (
-                  <div key={i} style={{
-                    fontSize: 12, padding: "6px 0",
-                    borderBottom: "1px solid var(--border-subtle)",
-                    color: "var(--text-secondary)",
-                  }}>
-                    → <span className="text-mono">{l.label}</span>
-                  </div>
-                ))}
+                {links.filter(l => l.source === selectedNode.id || l.target === selectedNode.id).map((l, i) => {
+                  const otherId = l.source === selectedNode.id ? l.target : l.source;
+                  const otherNode = nodes.find(n => n.id === otherId);
+                  return (
+                    <div key={i} style={{
+                      fontSize: 12, padding: "6px 0",
+                      borderBottom: "1px solid var(--border-subtle)",
+                      color: l.is_risk ? "var(--reject)" : "var(--text-secondary)",
+                    }}>
+                      {l.source === selectedNode.id ? "→" : "←"} <span className="text-mono" style={{ fontWeight: 700 }}>{l.label}</span>{" "}
+                      <span>({otherNode?.label.replace(/\n/g, " ") || otherId})</span>
+                    </div>
+                  );
+                })}
               </div>
             </motion.div>
           ) : (
@@ -314,7 +392,23 @@ export default function GraphView() {
                   {fraudRings.slice(0, 5).map((ring) => (
                     <div
                       key={ring.ring_id}
-                      onClick={() => setExpandedRing(expandedRing === ring.ring_id ? null : ring.ring_id)}
+                      onClick={() => {
+                        const next = expandedRing === ring.ring_id ? null : ring.ring_id;
+                        setExpandedRing(next);
+                        if (next) {
+                          const linkedApplicants = new Set(
+                            nodes
+                              .filter(n =>
+                                ring.cases.some(rc => n.label.toLowerCase().includes(rc.applicant_name.toLowerCase())) ||
+                                n.label.toUpperCase().includes(ring.shared_entity.toUpperCase())
+                              )
+                              .map(n => n.id)
+                          );
+                          setSpotlightIds(linkedApplicants);
+                        } else {
+                          setSpotlightIds(new Set());
+                        }
+                      }}
                       style={{
                         borderRadius: 8, cursor: "pointer", overflow: "hidden",
                         border: `1px solid ${ring.severity === "HIGH" ? "rgba(239,68,68,0.3)" : "rgba(245,158,11,0.3)"}`,
