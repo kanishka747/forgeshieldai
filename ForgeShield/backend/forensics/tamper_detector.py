@@ -109,7 +109,6 @@ def run_advanced_tamper_detection(
         noise_r = _detector_noise(gray, h, w)
         detector_results["noise"] = noise_r
         if noise_r["triggered"]:
-            tampered = True
             tamper_score += noise_r["score_contribution"]
             findings.append(_finding("NOISE_INCONSISTENCY", noise_r["confidence"],
                 noise_r["evidence"]))
@@ -128,7 +127,6 @@ def run_advanced_tamper_detection(
         dct_r = _detector_dct_artifacts(gray, h, w)
         detector_results["dct"] = dct_r
         if dct_r["triggered"]:
-            tampered = True
             tamper_score += dct_r["score_contribution"]
             findings.append(_finding("JPEG_DCT_INCONSISTENCY", dct_r["confidence"],
                 dct_r["evidence"]))
@@ -137,7 +135,6 @@ def run_advanced_tamper_detection(
         edge_r = _detector_edge_inconsistency(gray, h, w)
         detector_results["edge"] = edge_r
         if edge_r["triggered"]:
-            tampered = True
             tamper_score += edge_r["score_contribution"]
             findings.append(_finding("EDGE_INCONSISTENCY", edge_r["confidence"],
                 edge_r["evidence"], edge_r.get("regions", [])))
@@ -147,11 +144,17 @@ def run_advanced_tamper_detection(
         color_r = _detector_color_distribution(img, h, w)
         detector_results["color"] = color_r
         if color_r["triggered"]:
-            tampered = True
             tamper_score += color_r["score_contribution"]
             findings.append(_finding("COLOR_DISTRIBUTION_ANOMALY", color_r["confidence"],
                 color_r["evidence"], color_r.get("regions", [])))
             region_annotations.extend(color_r.get("regions", []))
+
+        # Consensus check for secondary visual heuristics (prevents single noisy scan heuristic false positive)
+        secondary_hits = sum(
+            1 for r in (noise_r, dct_r, edge_r, color_r) if r.get("triggered")
+        )
+        if secondary_hits >= 2 and tamper_score >= 22.0:
+            tampered = True
 
         # ── Detector 7: Text Alignment ────────────────────────────────
         align_r = _detector_text_alignment(gray)
@@ -237,9 +240,9 @@ def _detector_ela(img: np.ndarray, h: int, w: int) -> dict:
         arr = np.array(means)
         global_mean = arr.mean()
         global_std = arr.std()
-        threshold = global_mean + 2.5 * global_std
+        threshold = max(global_mean + 2.5 * global_std, 6.0)
 
-        # Build binary mask of suspicious blocks
+        # Build binary mask of suspicious blocks (require >= 6.0 absolute diff to ignore faint paper ink)
         mask = np.zeros((h, w), dtype=np.uint8)
         idx = 0
         for r in range(0, h - block_size + 1, block_size):
@@ -298,7 +301,7 @@ def _detector_ela(img: np.ndarray, h: int, w: int) -> dict:
 
 
 def _detector_noise(gray: np.ndarray, h: int, w: int) -> dict:
-    """Laplacian noise variance analysis. Filter background blank blocks."""
+    """Laplacian noise variance analysis using robust percentile ratio over textured blocks."""
     try:
         laplacian = cv2.Laplacian(gray, cv2.CV_64F)
         block_size = 64
@@ -307,26 +310,28 @@ def _detector_noise(gray: np.ndarray, h: int, w: int) -> dict:
             for c in range(0, w - block_size, block_size):
                 block = laplacian[r:r+block_size, c:c+block_size]
                 v = float(np.var(block))
-                if v >= 20.0:  # Exclude blank/plain white paper background blocks
+                if v >= 35.0:  # Exclude smooth paper / cardstock background
                     noise_vars.append(v)
 
-        if len(noise_vars) < 5:
+        if len(noise_vars) < 6:
             return _no_trigger("noise")
 
-        ratio = max(noise_vars) / (min(noise_vars) + 1e-5)
-        if ratio <= 6.0:
-            return {**_no_trigger("noise"), "ratio": ratio}
+        arr = np.array(noise_vars)
+        p95 = float(np.percentile(arr, 95))
+        med = float(np.median(arr))
+        ratio = p95 / max(med, 35.0)
+        if ratio <= 24.0 or p95 < 2500.0:
+            return {**_no_trigger("noise"), "ratio": round(ratio, 2)}
 
-        contribution = min(20.0, (ratio - 6.0) * 1.5)
-        confidence = min(0.9, (ratio - 6.0) / 20.0)
+        contribution = min(20.0, (ratio - 24.0) * 1.2)
+        confidence = min(0.9, (ratio - 24.0) / 25.0)
         return {
             "triggered": True,
             "confidence": round(confidence, 3),
             "score_contribution": round(contribution, 2),
             "evidence": (
-                f"Local noise variance ratio: {ratio:.1f}×. "
-                f"Threshold: 6.0×. High ratio indicates image splicing — "
-                f"different image regions have incompatible noise profiles."
+                f"Local noise variance p95/median ratio: {ratio:.1f}× (p95={p95:.0f}). "
+                f"Threshold: 24.0×. High ratio indicates localized image splicing."
             ),
             "ratio": round(ratio, 2),
         }
@@ -398,13 +403,15 @@ def _detector_dct_artifacts(gray: np.ndarray, h: int, w: int) -> dict:
             return _no_trigger("dct")
 
         arr = np.array(block_diffs)
-        variance_ratio = float(arr.max() / (arr.mean() + 1e-5))
+        p98 = float(np.percentile(arr, 98))
+        med = float(np.median(arr))
+        variance_ratio = float(p98 / max(med, 2.0))
 
-        if variance_ratio <= 10.0:
-            return {**_no_trigger("dct"), "variance_ratio": variance_ratio}
+        if variance_ratio <= 12.0:
+            return {**_no_trigger("dct"), "variance_ratio": round(variance_ratio, 2)}
 
-        contribution = min(15.0, (variance_ratio - 10.0) * 0.5)
-        confidence = min(0.85, (variance_ratio - 10.0) / 30.0)
+        contribution = min(15.0, (variance_ratio - 12.0) * 0.5)
+        confidence = min(0.85, (variance_ratio - 12.0) / 30.0)
         return {
             "triggered": True,
             "confidence": round(confidence, 3),
@@ -440,10 +447,14 @@ def _detector_edge_inconsistency(gray: np.ndarray, h: int, w: int) -> dict:
         if not block_means:
             return _no_trigger("edge")
 
-        arr = np.array(block_means)
+        non_blank = [m for m in block_means if m >= 5.0]
+        if len(non_blank) < 5:
+            return _no_trigger("edge")
+
+        arr = np.array(non_blank)
         mean_val = arr.mean()
         std_val = arr.std()
-        threshold = mean_val + 3.0 * std_val
+        threshold = max(mean_val + 3.2 * std_val, 35.0)
 
         suspicious_regions = []
         for i, (r, c) in enumerate(coords):
@@ -457,7 +468,7 @@ def _detector_edge_inconsistency(gray: np.ndarray, h: int, w: int) -> dict:
                     "w_rel": round(block_size/w, 3), "h_rel": round(block_size/h, 3),
                 })
 
-        if not suspicious_regions:
+        if len(suspicious_regions) < 3:
             return _no_trigger("edge")
 
         count = len(suspicious_regions)
@@ -569,11 +580,11 @@ def _detector_text_alignment(gray: np.ndarray) -> dict:
             1 for cnt in line_cnts
             if (lambda b: b[2] > 60 and b[3] > 18)(cv2.boundingRect(cnt))
         )
-        if deviations <= 3:
+        if deviations <= 8:
             return {**_no_trigger("alignment"), "deviations": deviations}
 
-        contribution = min(8.0, (deviations - 3) * 1.5)
-        confidence = min(0.75, (deviations - 3) / 10.0)
+        contribution = min(8.0, (deviations - 8) * 1.5)
+        confidence = min(0.75, (deviations - 8) / 10.0)
         return {
             "triggered": True,
             "confidence": round(confidence, 3),

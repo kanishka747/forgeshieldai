@@ -79,6 +79,13 @@ def add_case_to_graph(case_id: str, entities: dict[str, Any]) -> None:
         _GRAPH.add_node(conf_node, type="applicant", name=conf_name)
         _GRAPH.add_edge(applicant_node, conf_node, rel="IDENTITY_MISMATCH", case_id=case_id)
 
+    # ── Layer 7: Rare Editor / Generator Fingerprint node ─────────────
+    editor_fp = (entities.get("editor_fingerprint") or "").strip()
+    if editor_fp:
+        fp_node = f"EDITOR_FP:{editor_fp.upper()}"
+        _GRAPH.add_node(fp_node, type="editor_fingerprint", name=editor_fp)
+        _GRAPH.add_edge(applicant_node, fp_node, rel="SAME_EDITOR_FINGERPRINT", case_id=case_id)
+
     logger.info(f"Graph updated for case {case_id}. Nodes: {_GRAPH.number_of_nodes()}, Edges: {_GRAPH.number_of_edges()}")
 
 
@@ -243,6 +250,15 @@ def _build_graph_data(focus_node: str | None) -> dict[str, Any]:
             if has_mismatch or data.get("fraud_flagged"):
                 risk_flags.append("FRAUD_CONFLICT")
 
+        if node_type == "editor_fingerprint":
+            fp_cases = {
+                d.get("case_id")
+                for _, _, d in _GRAPH.in_edges(node_id, data=True)
+                if d.get("rel") == "SAME_EDITOR_FINGERPRINT"
+            }
+            if len(fp_cases) > 1:
+                risk_flags.append("SHARED_EDITOR_TEMPLATE")
+
         color = "#EF4444" if risk_flags else _node_color(node_type)
         nodes.append({
             "id": node_id,
@@ -288,10 +304,11 @@ def _node_label(node_id: str, data: dict) -> str:
 
 def _node_color(node_type: str) -> str:
     colors = {
-        "applicant": "#3B82F6",   # blue
-        "employer":  "#10B981",   # green
-        "asset":     "#F59E0B",   # amber
-        "guarantor": "#8B5CF6",   # purple
+        "applicant": "#3B82F6",           # blue
+        "employer":  "#10B981",           # green
+        "asset":     "#F59E0B",           # amber
+        "guarantor": "#8B5CF6",           # purple
+        "editor_fingerprint": "#F97316",  # orange
     }
     return colors.get(node_type, "#6B7280")
 

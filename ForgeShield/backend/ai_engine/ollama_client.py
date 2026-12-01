@@ -118,7 +118,8 @@ def _fallback_narrative(prompt: str) -> str:
     attribution_clause = ""
     if edit_attributions:
         attribution_clause = (
-            " Tool / AI Model Attribution: " + " | ".join(edit_attributions[:3]) + "."
+            " Probabilistic Attribution Indicators (require manual verification with the issuing institution): "
+            + " | ".join(edit_attributions[:4]) + "."
         )
 
     if verdict == "APPROVE":

@@ -66,8 +66,8 @@ def verify_identity_fields(
     critical_mismatch = False
     total_penalty = 0.0
 
-    declared_name = case_data.get("applicant_name", "").strip()
-    declared_pan = case_data.get("applicant_pan", "").strip().upper()
+    declared_name = (case_data.get("applicant_name") or "").strip()
+    declared_pan = (case_data.get("applicant_pan") or "").strip().upper()
 
     # Gather extracted identity data per document
     extracted_records: list[dict[str, Any]] = []
@@ -360,6 +360,11 @@ def _compare_names(n1: str, n2: str) -> tuple[bool, float]:
     # If both sides have conflicting non-matching tokens (e.g. 't' vs 'th'), explicit mismatch
     if diff1 and diff2:
         return False, round(similarity, 2)
+
+    # Allow clean subset match when one side only omits/adds single-letter initials (e.g., "Abhishek" vs "Abhishek K P")
+    extra = diff1 | diff2
+    if inter and any(len(t) >= 3 for t in inter) and extra and all(len(t) == 1 for t in extra):
+        return True, 95.0
 
     # Require high similarity (>= 80%) for minor initial subset variations
     is_match = similarity >= 80.0

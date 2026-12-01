@@ -52,6 +52,12 @@ def compute_overall_risk(
     gst_penalty: float = 0.0,
     benford_penalty: float = 0.0,
     entropy_penalty: float = 0.0,
+    editor_attribution_penalty: float = 0.0,
+    generator_pdf_penalty: float = 0.0,
+    llm_content_penalty: float = 0.0,
+    synthetic_image_penalty: float = 0.0,
+    font_glyph_penalty: float = 0.0,
+    synthetic_on_id_photo: bool = False,
 ) -> dict[str, Any]:
     """
     Compute overall risk score using pure penalty-from-100 architecture.
@@ -147,6 +153,38 @@ def compute_overall_risk(
             "penalty": ocr_pen,
         })
 
+    # ── 7.1. Layer 7: Editor & Generator Attribution Penalties ────────
+    if editor_attribution_penalty > 0:
+        deductions.append({
+            "category": "EDITOR_ATTRIBUTION",
+            "reason": "Consumer editing software detected on document (Layer 7 Attribution)",
+            "penalty": round(editor_attribution_penalty, 2),
+        })
+    if generator_pdf_penalty > 0:
+        deductions.append({
+            "category": "GENERATOR_PDF",
+            "reason": "Programmatic PDF generator signature detected on enterprise-expected document",
+            "penalty": round(generator_pdf_penalty, 2),
+        })
+    if llm_content_penalty > 0:
+        deductions.append({
+            "category": "LLM_CONTENT",
+            "reason": "High probabilistic LLM-generated text stylometry indicators",
+            "penalty": round(llm_content_penalty, 2),
+        })
+    if synthetic_image_penalty > 0:
+        deductions.append({
+            "category": "SYNTHETIC_IMAGE",
+            "reason": "Synthetic or AI-generated image indicators detected in embedded visual assets",
+            "penalty": round(synthetic_image_penalty, 2),
+        })
+    if font_glyph_penalty > 0:
+        deductions.append({
+            "category": "FONT_GLYPH",
+            "reason": "Mid-line font/size/baseline glyph mismatch or invisible text layer detected",
+            "penalty": round(font_glyph_penalty, 2),
+        })
+
     # Total accumulated penalty
     total_penalty = sum(d["penalty"] for d in deductions)
     raw_score = max(0.0, base_score - total_penalty)
@@ -192,14 +230,54 @@ def compute_overall_risk(
         adjusted_score = min(adjusted_score, 60.0)
         floor_applied = "LOW OCR CONFIDENCE — Hard-capped score at 60"
 
+    # ── Layer 7 Hard-Floor Overrides (Rules 7-9, appended after 1-6) ─
+    elif synthetic_image_penalty >= 30.0 and synthetic_on_id_photo:
+        adjusted_score = min(adjusted_score, 40.0)
+        floor_applied = "SYNTHETIC IMAGE ON ID PHOTO — Hard-capped score at 40"
+        deductions.append({
+            "category": "HARD_CAP",
+            "reason": "Synthetic/AI Image Detected on Photo ID: Hard-capped score at 40",
+            "penalty": max(0.0, round(raw_score - 40.0, 2)),
+        })
+
+    elif editor_attribution_penalty >= 25.0 and (tamper_penalty > 0 or font_glyph_penalty > 0):
+        adjusted_score = min(adjusted_score, 45.0)
+        floor_applied = "CONSUMER EDITOR + TAMPER/GLYPH ANOMALY — Hard-capped score at 45"
+        deductions.append({
+            "category": "HARD_CAP",
+            "reason": "Consumer Editor with Corroborating Tamper/Glyph Evidence: Hard-capped score at 45",
+            "penalty": max(0.0, round(raw_score - 45.0, 2)),
+        })
+
     final_score = round(max(0.0, adjusted_score), 2)
+
+    # ── Rule 9: Single attribution signal alone must NEVER force REJECT ──
+    other_penalties_zero = (
+        identity_penalty == 0
+        and tamper_penalty == 0
+        and face_penalty == 0
+        and pdf_penalty == 0
+        and benford_penalty == 0
+        and entropy_penalty == 0
+        and gst_penalty == 0
+        and generator_pdf_penalty == 0
+        and synthetic_image_penalty == 0
+        and font_glyph_penalty == 0
+        and consistency_score >= 100.0
+        and financial_score >= 100.0
+        and relationship_risk_score == 0.0
+    )
+    single_attr_only = other_penalties_zero and (
+        (editor_attribution_penalty > 0 and llm_content_penalty == 0)
+        or (llm_content_penalty > 0 and editor_attribution_penalty == 0)
+    )
 
     # ── Verdict Determination ─────────────────────────────────────────
     if verdict_override:
         verdict = verdict_override
     elif final_score >= settings.THRESHOLD_APPROVE:
         verdict = "APPROVE"
-    elif final_score >= settings.THRESHOLD_HOLD:
+    elif final_score >= settings.THRESHOLD_HOLD or single_attr_only:
         verdict = "HOLD"
     else:
         verdict = "REJECT"
@@ -237,6 +315,11 @@ def compute_overall_risk(
             "pdf_penalty": pdf_penalty,
             "benford_penalty": benford_penalty,
             "entropy_penalty": entropy_penalty,
+            "editor_attribution_penalty": editor_attribution_penalty,
+            "generator_pdf_penalty": generator_pdf_penalty,
+            "llm_content_penalty": llm_content_penalty,
+            "synthetic_image_penalty": synthetic_image_penalty,
+            "font_glyph_penalty": font_glyph_penalty,
         },
     }
 
@@ -248,6 +331,7 @@ def generate_ai_recommendation(
     identity_verification: dict | None = None,
     face_verification: dict | None = None,
     edit_attribution: list[dict] | None = None,
+    attribution_summary: dict[str, Any] | None = None,
 ) -> str:
     """
     Generate a natural-language underwriting narrative using Ollama/LLM.
@@ -291,6 +375,18 @@ def generate_ai_recommendation(
                 f"Confidence: {int(attr.get('confidence', 0) * 100)}% | Method: {attr.get('detection_method')}]"
                 + (f" — Signals: {signals}" if signals else "")
             )
+    if attribution_summary:
+        for doc_attr in attribution_summary.get("documents", []):
+            l7 = doc_attr.get("attribution", {})
+            tools = ", ".join(f"{t['tool']} ({int(t['confidence'] * 100)}%)" for t in l7.get("likely_tools", []))
+            llm_p = l7.get("llm_content_probability", 0.0)
+            synth_p = l7.get("synthetic_image_probability", 0.0)
+            ctx = l7.get("context_flag", "")
+            if tools or llm_p >= 0.6 or synth_p >= 0.55:
+                edit_lines.append(
+                    f"  • Layer 7 ({doc_attr.get('filename', 'Document')}): Tools=[{tools or 'None'}], "
+                    f"LLM-content prob={llm_p:.2f}, Synthetic-image prob={synth_p:.2f}, Context={ctx}"
+                )
     edit_attribution_text = "\n".join(edit_lines) or "  No third-party editing software or AI model markers detected."
 
     prompt = UNDERWRITER_RECOMMENDATION_TEMPLATE.format(

@@ -33,6 +33,7 @@ async def get_fraud_rings(request: Request):
     address_map:  dict[str, list[dict]] = {}   # normalized_address → [cases]
     pan_map:      dict[str, list[dict]] = {}   # PAN → [cases] (loan stacking)
     asset_map:    dict[str, list[dict]] = {}   # asset survey_no → [cases] (double pledging)
+    editor_fp_map: dict[str, list[dict]] = {}  # rare editor/generator fingerprint → [cases]
 
     for case_id, case in cases.items():
         analysis = case.get("analysis")
@@ -89,6 +90,13 @@ async def get_fraud_rings(request: Request):
                     asset_map.setdefault(asset_key, [])
                     if not any(c["case_id"] == case_id for c in asset_map[asset_key]):
                         asset_map[asset_key].append(case_summary)
+
+            if rel == "SAME_EDITOR_FINGERPRINT" and tgt_node.get("type") == "editor_fingerprint":
+                fp_key = tgt_node.get("label", "").strip() or tgt_node.get("id", "")
+                if fp_key:
+                    editor_fp_map.setdefault(fp_key, [])
+                    if not any(c["case_id"] == case_id for c in editor_fp_map[fp_key]):
+                        editor_fp_map[fp_key].append(case_summary)
 
         # Pull address from extracted fields in document_reports
         doc_reports = analysis.get("document_reports", [])
@@ -177,6 +185,25 @@ async def get_fraud_rings(request: Request):
                     f"an address farming operation or identity ring."
                 ),
                 "severity": "MEDIUM",
+                "case_count": len(case_list),
+                "cases": case_list[:10],
+                "total_loan_exposure": total_exposure,
+                "detected_at": datetime.utcnow().isoformat(),
+            })
+
+    for fp_name, case_list in editor_fp_map.items():
+        if len(case_list) >= 2:
+            total_exposure = sum(c["loan_amount"] for c in case_list)
+            rings.append({
+                "ring_id": f"EDFP-{fp_name[:18]}",
+                "ring_type": "SAME_EDITOR_FINGERPRINT",
+                "ring_type_label": "Shared Editor / Template Fingerprint",
+                "shared_entity": fp_name,
+                "description": (
+                    f"Rare editor/generator fingerprint '{fp_name}' appears across {len(case_list)} separate loan cases. "
+                    f"Shared template signatures suggest coordinated document fabrication."
+                ),
+                "severity": "HIGH" if len(case_list) >= 3 else "MEDIUM",
                 "case_count": len(case_list),
                 "cases": case_list[:10],
                 "total_loan_exposure": total_exposure,

@@ -148,6 +148,43 @@ def extract_text_from_pdf(pdf_path: Path, doc_name: str = "") -> dict[str, Any]:
                 if t:
                     text_content += t + "\n"
 
+            # High-DPI + contrast-enhanced OCR fallback for scanned IDs / low-contrast certificates
+            if not text_content.strip() and len(raw_ocr_text.strip()) < 300:
+                try:
+                    import cv2
+                    import numpy as np
+
+                    pix_hi = page.get_pixmap(dpi=250)
+                    img_hi = Image.frombytes("RGB", [pix_hi.width, pix_hi.height], pix_hi.samples)
+                    hi_txt = pytesseract.image_to_string(img_hi)
+                    if len(hi_txt.strip()) > len(raw_ocr_text.strip()):
+                        raw_ocr_text = hi_txt
+                        ocr_data = pytesseract.image_to_data(img_hi, output_type=pytesseract.Output.DICT)
+                        word_boxes = _extract_word_boxes(ocr_data)
+                        ocr_confidence = _compute_avg_confidence(ocr_data)
+                        insertion_anomalies = _detect_text_insertion_anomalies(word_boxes)
+
+                    # If still minimal text (e.g., rotated card or dark embossed background), try embedded image + CLAHE/rotation
+                    if len(raw_ocr_text.strip()) < 60:
+                        for img_info in page.get_images(full=True)[:2]:
+                            ext_img = doc.extract_image(img_info[0])
+                            if not ext_img or not ext_img.get("image"):
+                                continue
+                            arr = np.frombuffer(ext_img["image"], np.uint8)
+                            cv_im = cv2.imdecode(arr, cv2.IMREAD_COLOR)
+                            if cv_im is None:
+                                continue
+                            candidates = [cv_im, cv2.rotate(cv_im, cv2.ROTATE_90_COUNTERCLOCKWISE), cv2.rotate(cv_im, cv2.ROTATE_90_CLOCKWISE)]
+                            for cand in candidates:
+                                gray_c = cv2.cvtColor(cand, cv2.COLOR_BGR2GRAY)
+                                up_c = cv2.resize(gray_c, None, fx=2.0, fy=2.0, interpolation=cv2.INTER_CUBIC)
+                                clahe_c = cv2.createCLAHE(clipLimit=2.2, tileGridSize=(8, 8)).apply(up_c)
+                                cand_txt = pytesseract.image_to_string(clahe_c, config="--psm 6")
+                                if len(cand_txt.strip()) > len(raw_ocr_text.strip()):
+                                    raw_ocr_text = cand_txt
+                except Exception as fb_err:
+                    logger.debug(f"High-DPI OCR fallback note for {doc_name}: {fb_err}")
+
             final_text = text_content if len(text_content.strip()) > 30 else raw_ocr_text
 
             return {
@@ -299,11 +336,19 @@ def _detect_text_insertion_anomalies(word_boxes: list[dict]) -> list[dict]:
     avg_conf = sum(confidences) / len(confidences)
 
     for i in range(1, len(word_boxes) - 1):
+        word_str = word_boxes[i]["word"]
+        # Ignore punctuation / non-ASCII regional script tokens across lines
+        if len(word_str) < 3 or not re.match(r"^[A-Za-z0-9.,₹/-]+$", word_str):
+            continue
+        same_line_prev = abs(word_boxes[i]["y"] - word_boxes[i - 1]["y"]) <= 12
+        same_line_next = abs(word_boxes[i]["y"] - word_boxes[i + 1]["y"]) <= 12
+        if not (same_line_prev and same_line_next):
+            continue
         prev_conf = confidences[i - 1]
         curr_conf = confidences[i]
         next_conf = confidences[i + 1]
 
-        # Sudden confidence drop (> 35 points lower than neighbors) indicates altered font/resolution
+        # Sudden confidence drop (> 35 points lower than neighbors on same line) indicates altered font/resolution
         if prev_conf > 75 and next_conf > 75 and (prev_conf - curr_conf > 35):
             anomalies.append({
                 "word": word_boxes[i]["word"],
@@ -335,21 +380,30 @@ def _extract_names(lines: list[str], fields: dict, doc_type: str = "unknown"):
 
     # 1. Standard keyword-based name extraction
     found_keyword_name = False
+    _NOT_PERSON_NAME = (
+        "JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST",
+        "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER", "THOUSAND", "HUNDRED", "BOARD", "EXAM",
+    )
     for i, line in enumerate(lines[:25]):
         line_upper = line.upper()
-        if any(kw in line_upper for kw in ["NAME", "ACCOUNT HOLDER", "EMPLOYEE NAME", "APPLICANT"]):
+        if any(skip in line_upper for skip in ["FATHER", "MOTHER", "SPOUSE", "HUSBAND", "SCHOOL", "COMPANY", "EMPLOYER", "BANK", "BRANCH"]):
+            continue
+        if re.search(r"\b(?:NAME|ACCOUNT\s+HOLDER|EMPLOYEE\s+NAME|APPLICANT|CANDIDATE)\b", line_upper):
             parts = line.split(":", 1)
             if len(parts) > 1 and len(parts[1].strip()) >= 3:
                 name_val = parts[1].strip()
-                fields["owner_name"] = name_val
-                fields["account_holder_name"] = name_val
-                found_keyword_name = True
-                break
-            elif i + 1 < len(lines):
-                fields["owner_name"] = lines[i + 1].strip()
-                fields["account_holder_name"] = lines[i + 1].strip()
-                found_keyword_name = True
-                break
+                if not any(bad in name_val.upper() for bad in _NOT_PERSON_NAME):
+                    fields["owner_name"] = name_val
+                    fields["account_holder_name"] = name_val
+                    found_keyword_name = True
+                    break
+            elif i + 1 < len(lines) and ":" in line:
+                next_val = lines[i + 1].strip()
+                if len(next_val) >= 3 and not any(bad in next_val.upper() for bad in _NOT_PERSON_NAME):
+                    fields["owner_name"] = next_val
+                    fields["account_holder_name"] = next_val
+                    found_keyword_name = True
+                    break
 
         if "S/O" in line_upper or "D/O" in line_upper or "W/O" in line_upper or "FATHER" in line_upper:
             parts = line.split(":", 1)

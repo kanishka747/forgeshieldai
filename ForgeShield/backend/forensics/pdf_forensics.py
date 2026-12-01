@@ -136,25 +136,32 @@ def analyze_pdf_metadata(pdf_path: Path) -> dict[str, Any]:
                 })
                 break
 
-        # ── 3. Missing / Stripped Metadata ──────────────────────────
-        if not metadata_raw["creation_date"] and not metadata_raw["author"]:
+        # ── 3. Font Consistency Analysis ────────────────────────────
+        font_findings = _analyze_fonts(reader)
+        findings.extend(font_findings["findings"])
+        flags.extend(font_findings["flags"])
+        metadata_raw["fonts"] = font_findings["fonts"]
+
+        # ── 4. PDF Binary / Object Structure Analysis ───────────────
+        structure_info = _analyze_pdf_binary_structure(pdf_path, reader)
+        findings.extend(structure_info.get("findings", []))
+        flags.extend(structure_info.get("flags", []))
+
+        # ── 5. Missing / Stripped Metadata ──────────────────────────
+        # Single-revision scanned/image-only PDFs (no digital fonts, 1 EOF, no Form XObjects)
+        # commonly omit CreationDate & Author (e.g. mobile/WhatsApp/camera-to-PDF scans).
+        is_clean_image_scan = (
+            len(font_findings["fonts"]) == 0
+            and structure_info.get("eof_count", 1) <= 1
+            and structure_info.get("xobject_count", 0) == 0
+        )
+        if not metadata_raw["creation_date"] and not metadata_raw["author"] and not is_clean_image_scan:
             flags.append("stripped_metadata")
             findings.append({
                 "type": "STRIPPED_METADATA",
                 "severity": "MEDIUM",
                 "detail": "Document metadata dictionary is incomplete or stripped. CreationDate and Author tags are absent.",
             })
-
-        # ── 4. Font Consistency Analysis ────────────────────────────
-        font_findings = _analyze_fonts(reader)
-        findings.extend(font_findings["findings"])
-        flags.extend(font_findings["flags"])
-        metadata_raw["fonts"] = font_findings["fonts"]
-
-        # ── 5. PDF Binary / Object Structure Analysis ───────────────
-        structure_info = _analyze_pdf_binary_structure(pdf_path, reader)
-        findings.extend(structure_info.get("findings", []))
-        flags.extend(structure_info.get("flags", []))
 
     except Exception as e:
         logger.error(f"PDF metadata analysis failed for {pdf_path}: {e}")

@@ -36,9 +36,17 @@ MOCK_FRAUD_PATTERNS = [
     }
 ]
 
-def generate_document_dna(doc_type: str, ocr_text: str, ela_density: float = 0.0, insertion_count: int = 0) -> str:
+def generate_document_dna(
+    doc_type: str,
+    ocr_text: str,
+    ela_density: float = 0.0,
+    insertion_count: int = 0,
+    editor_signature: str = "",
+    font_fingerprint: str = "",
+) -> str:
     """
-    Generate a deterministic SHA-256 fingerprint for the document based on its structural characteristics.
+    Generate a deterministic fingerprint for the document based on its structural characteristics,
+    including Layer 7 editor/generator signature and font-subset fingerprint.
     """
     # Normalize inputs to build a signature
     text_sample = ocr_text[:1000] if ocr_text else ""
@@ -49,8 +57,12 @@ def generate_document_dna(doc_type: str, ocr_text: str, ela_density: float = 0.0
         "doc_type": doc_type,
         "text_hash": hashlib.md5(norm_text.encode('utf-8')).hexdigest(),
         "ela_density": round(ela_density, 2),
-        "insertion_count": insertion_count
+        "insertion_count": insertion_count,
     }
+    if editor_signature:
+        sig_payload["editor_signature"] = editor_signature.strip().lower()
+    if font_fingerprint:
+        sig_payload["font_fingerprint"] = font_fingerprint.strip().lower()
     
     payload_str = json.dumps(sig_payload, sort_keys=True)
     return hashlib.md5(payload_str.encode('utf-8')).hexdigest()

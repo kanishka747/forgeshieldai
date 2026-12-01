@@ -214,6 +214,66 @@ def _generate_pdf(case: dict, analysis: dict) -> bytes:
                 pdf.cell(0, 6, f"     Modified: {safe_str(meta['mod_date'])[:19]}", ln=True)
         pdf.ln(2)
 
+    # ── Layer 7: Editor & Generator Attribution ──────────────────────
+    attr_summary = analysis.get("attribution_summary") or {}
+    attr_docs = attr_summary.get("documents", [])
+    if attr_docs:
+        pdf.set_font("Helvetica", "B", 12)
+        pdf.set_fill_color(241, 245, 249)
+        pdf.cell(0, 8, " Editor & Generator Attribution (Layer 7)", ln=True, fill=True)
+        pdf.ln(2)
+        for item in attr_docs:
+            l7 = item.get("attribution", {})
+            tools_str = ", ".join(
+                f"{t.get('tool')} ({int(t.get('confidence', 0) * 100)}%)"
+                for t in l7.get("likely_tools", [])
+            ) or "None detected"
+            pdf.set_font("Helvetica", "B", 9)
+            pdf.cell(0, 6, f"  * {safe_str(item.get('filename'))} [{safe_str(l7.get('context_flag', 'CLEAN'))}]", ln=True)
+            pdf.set_font("Helvetica", "", 9)
+            pdf.cell(
+                0,
+                5,
+                f"    Tools: {safe_str(tools_str)} | LLM Prob: {l7.get('llm_content_probability', 0):.2f} | Synthetic Img Prob: {l7.get('synthetic_image_probability', 0):.2f}",
+                ln=True,
+            )
+            pdf.ln(1)
+
+    # ── Digital Content Origin Report (Advisory Only) ─────────────────
+    origin_summary = analysis.get("digital_origin_summary") or {}
+    origin_docs = origin_summary.get("documents", [])
+    if origin_docs:
+        pdf.set_font("Helvetica", "B", 12)
+        pdf.set_fill_color(241, 245, 249)
+        pdf.cell(0, 8, " Digital Content Origin Report (Advisory Only)", ln=True, fill=True)
+        pdf.ln(2)
+        for item in origin_docs:
+            rep = item.get("origin_report") or {}
+            mod = rep.get("modification_analysis") or {}
+            ai_o = rep.get("ai_origin_analysis") or {}
+            txt_o = rep.get("text_analysis") or {}
+            prov = rep.get("provenance") or {}
+            pdf.set_font("Helvetica", "B", 9)
+            pdf.cell(0, 6, f"  * {safe_str(rep.get('file_name') or item.get('filename'))}", ln=True)
+            pdf.set_font("Helvetica", "", 8.5)
+            pdf.cell(
+                0,
+                5,
+                safe_str(
+                    f"    Modification: {mod.get('status')} | Suspected Tool: {mod.get('suspected_tool')} ({mod.get('attribution_confidence')}) | C2PA: {prov.get('validation_status')}"
+                ),
+                ln=True,
+            )
+            pdf.cell(
+                0,
+                5,
+                safe_str(
+                    f"    AI Origin: {ai_o.get('assessment')} (Verified={ai_o.get('provenance_verified')}, Model={ai_o.get('model') or 'Unknown'}) | AI Text: {txt_o.get('status')}"
+                ),
+                ln=True,
+            )
+            pdf.ln(1)
+
     # ── Footer ───────────────────────────────────────────────────────
     pdf.set_y(-20)
     pdf.set_font("Helvetica", "I", 8)
