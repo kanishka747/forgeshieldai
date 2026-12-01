@@ -1,0 +1,107 @@
+version: "1.0.0"
+
+official_producer_whitelist:
+  - sap
+  - oracle
+  - greythr
+  - darwin box
+  - darwinbox
+  - keka
+  - hrms
+  - zoho payroll
+  - tally
+  - canara
+  - sbi
+  - hdfc
+  - icici
+  - axis
+  - cbs
+
+document_policies:
+  bank_statement:
+    consumer_editor: SUSPICIOUS
+    programmatic_generator: SUSPICIOUS
+    llm_text: SUSPICIOUS
+    synthetic_image: SUSPICIOUS
+    enterprise_expected: true
+  salary_slip:
+    consumer_editor: SUSPICIOUS
+    programmatic_generator: SUSPICIOUS
+    llm_text: SUSPICIOUS
+    synthetic_image: SUSPICIOUS
+    enterprise_expected: true
+  itr:
+    consumer_editor: SUSPICIOUS
+    programmatic_generator: SUSPICIOUS
+    llm_text: SUSPICIOUS
+    synthetic_image: SUSPICIOUS
+    enterprise_expected: true
+  form16:
+    consumer_editor: SUSPICIOUS
+    programmatic_generator: SUSPICIOUS
+    llm_text: SUSPICIOUS
+    synthetic_image: SUSPICIOUS
+    enterprise_expected: true
+  financial_statement:
+    consumer_editor: SUSPICIOUS
+    programmatic_generator: SUSPICIOUS
+    llm_text: SUSPICIOUS
+    synthetic_image: SUSPICIOUS
+    enterprise_expected: true
+  land_record:
+    consumer_editor: MODERATE
+    programmatic_generator: SUSPICIOUS
+    llm_text: LOW_SIGNAL
+    synthetic_image: SUSPICIOUS
+    enterprise_expected: true
+  sale_deed:
+    consumer_editor: MODERATE
+    programmatic_generator: SUSPICIOUS
+    llm_text: LOW_SIGNAL
+    synthetic_image: SUSPICIOUS
+    enterprise_expected: true
+  aadhaar_card:
+    consumer_editor: SUSPICIOUS
+    programmatic_generator: SUSPICIOUS
+    llm_text: N/A
+    synthetic_image: SUSPICIOUS
+    enterprise_expected: true
+    is_photo_id: true
+  pan_card:
+    consumer_editor: SUSPICIOUS
+    programmatic_generator: SUSPICIOUS
+    llm_text: N/A
+    synthetic_image: SUSPICIOUS
+    enterprise_expected: true
+    is_photo_id: true
+  driving_license:
+    consumer_editor: SUSPICIOUS
+    programmatic_generator: SUSPICIOUS
+    llm_text: N/A
+    synthetic_image: SUSPICIOUS
+    enterprise_expected: true
+    is_photo_id: true
+  application_form:
+    consumer_editor: INFORMATIONAL
+    programmatic_generator: INFORMATIONAL
+    llm_text: INFORMATIONAL
+    synthetic_image: INFORMATIONAL
+    enterprise_expected: false
+  business_plan:
+    consumer_editor: INFORMATIONAL
+    programmatic_generator: INFORMATIONAL
+    llm_text: INFORMATIONAL
+    synthetic_image: INFORMATIONAL
+    enterprise_expected: false
+  cover_letter:
+    consumer_editor: INFORMATIONAL
+    programmatic_generator: INFORMATIONAL
+    llm_text: INFORMATIONAL
+    synthetic_image: INFORMATIONAL
+    enterprise_expected: false
+  unknown:
+    consumer_editor: MODERATE
+    programmatic_generator: MODERATE
+    llm_text: LOW_SIGNAL
+    synthetic_image: SUSPICIOUS
+    enterprise_expected: false

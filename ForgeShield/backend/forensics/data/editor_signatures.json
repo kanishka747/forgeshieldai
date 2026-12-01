@@ -1,0 +1,200 @@
+{
+  "version": "1.0.0",
+  "editors": [
+    {
+      "id": "adobe_photoshop",
+      "tool": "Adobe Photoshop",
+      "category": "consumer_editor",
+      "vendor": "Adobe",
+      "patterns": ["adobe photoshop", "photoshop cc", "photoshop cs", "8bim", "photoshop:history", "adobe rgb (1998)"],
+      "confidence": 0.94
+    },
+    {
+      "id": "adobe_acrobat",
+      "tool": "Adobe Acrobat",
+      "category": "consumer_editor",
+      "vendor": "Adobe",
+      "patterns": ["adobe acrobat", "acrobat pro", "acrobat dc", "acrobat distiller", "pdfmaker", "adobe pdf library"],
+      "confidence": 0.91
+    },
+    {
+      "id": "adobe_illustrator",
+      "tool": "Adobe Illustrator",
+      "category": "consumer_editor",
+      "vendor": "Adobe",
+      "patterns": ["adobe illustrator", "aiprivatedata", "illustrator"],
+      "confidence": 0.93
+    },
+    {
+      "id": "adobe_indesign",
+      "tool": "Adobe InDesign",
+      "category": "consumer_editor",
+      "vendor": "Adobe",
+      "patterns": ["adobe indesign", "indesign"],
+      "confidence": 0.92
+    },
+    {
+      "id": "canva",
+      "tool": "Canva",
+      "category": "consumer_editor",
+      "vendor": "Canva",
+      "patterns": ["canva", "canva.com", "canvasans"],
+      "confidence": 0.95
+    },
+    {
+      "id": "ilovepdf",
+      "tool": "iLovePDF",
+      "category": "consumer_editor",
+      "vendor": "iLovePDF",
+      "patterns": ["ilovepdf"],
+      "confidence": 0.94
+    },
+    {
+      "id": "smallpdf",
+      "tool": "Smallpdf",
+      "category": "consumer_editor",
+      "vendor": "Smallpdf",
+      "patterns": ["smallpdf"],
+      "confidence": 0.94
+    },
+    {
+      "id": "sejda",
+      "tool": "Sejda",
+      "category": "consumer_editor",
+      "vendor": "Sejda",
+      "patterns": ["sejda"],
+      "confidence": 0.93
+    },
+    {
+      "id": "pdfescape",
+      "tool": "PDFescape",
+      "category": "consumer_editor",
+      "vendor": "PDFescape",
+      "patterns": ["pdfescape"],
+      "confidence": 0.92
+    },
+    {
+      "id": "foxit",
+      "tool": "Foxit PDF Editor",
+      "category": "consumer_editor",
+      "vendor": "Foxit",
+      "patterns": ["foxit", "foxit phantompdf", "foxit pdf editor"],
+      "confidence": 0.90
+    },
+    {
+      "id": "gimp",
+      "tool": "GIMP",
+      "category": "consumer_editor",
+      "vendor": "GIMP",
+      "patterns": ["gimp"],
+      "confidence": 0.93
+    },
+    {
+      "id": "pixlr",
+      "tool": "Pixlr",
+      "category": "consumer_editor",
+      "vendor": "Pixlr",
+      "patterns": ["pixlr"],
+      "confidence": 0.92
+    },
+    {
+      "id": "photopea",
+      "tool": "Photopea",
+      "category": "consumer_editor",
+      "vendor": "Photopea",
+      "patterns": ["photopea"],
+      "confidence": 0.92
+    },
+    {
+      "id": "skia_pdf",
+      "tool": "Skia/PDF (Chromium / Web Print)",
+      "category": "web_canvas",
+      "vendor": "Google/Chromium",
+      "patterns": ["skia/pdf"],
+      "confidence": 0.72
+    }
+  ],
+  "programmatic_generators": [
+    {
+      "id": "reportlab",
+      "tool": "ReportLab",
+      "category": "programmatic_generator",
+      "patterns": ["reportlab"],
+      "confidence": 0.95
+    },
+    {
+      "id": "fpdf",
+      "tool": "fpdf / fpdf2",
+      "category": "programmatic_generator",
+      "patterns": ["pyfpdf", "fpdf2", "fpdf "],
+      "confidence": 0.94
+    },
+    {
+      "id": "weasyprint",
+      "tool": "WeasyPrint",
+      "category": "programmatic_generator",
+      "patterns": ["weasyprint"],
+      "confidence": 0.95
+    },
+    {
+      "id": "wkhtmltopdf",
+      "tool": "wkhtmltopdf",
+      "category": "programmatic_generator",
+      "patterns": ["wkhtmltopdf"],
+      "confidence": 0.95
+    },
+    {
+      "id": "matplotlib",
+      "tool": "Matplotlib",
+      "category": "programmatic_generator",
+      "patterns": ["matplotlib"],
+      "confidence": 0.93
+    },
+    {
+      "id": "python_docx",
+      "tool": "python-docx",
+      "category": "programmatic_generator",
+      "patterns": ["python-docx", "python docx"],
+      "confidence": 0.94
+    },
+    {
+      "id": "libreoffice_default",
+      "tool": "LibreOffice (Default Author)",
+      "category": "programmatic_generator",
+      "patterns": ["libreoffice", "openoffice", "writer"],
+      "confidence": 0.85
+    }
+  ],
+  "ai_image_generators": [
+    {
+      "id": "openai_dalle",
+      "tool": "DALL-E / OpenAI GPT Image",
+      "patterns": ["dall-e", "dall·e", "openai", "chatgpt", "gpt-4o"],
+      "confidence": 0.96
+    },
+    {
+      "id": "midjourney",
+      "tool": "Midjourney",
+      "patterns": ["midjourney"],
+      "confidence": 0.96
+    },
+    {
+      "id": "stable_diffusion",
+      "tool": "Stable Diffusion / ComfyUI",
+      "patterns": ["stable diffusion", "automatic1111", "comfyui", "ksampler", "sdxl", "flux.1"],
+      "confidence": 0.95
+    },
+    {
+      "id": "google_imagen",
+      "tool": "Google Gemini / Imagen",
+      "patterns": ["made with google ai", "imagen", "google gemini", "synthid"],
+      "confidence": 0.95
+    },
+    {
+      "id": "adobe_firefly",
+      "tool": "Adobe Firefly",
+      "patterns": ["adobe firefly", "generative fill", "compositewithtrainedalgorithmicmedia"],
+      "confidence": 0.95
+    }
+  ]
+}

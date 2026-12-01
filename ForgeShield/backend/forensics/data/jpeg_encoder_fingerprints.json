@@ -1,0 +1,108 @@
+{
+  "version": "1.0",
+  "disclaimer": "JPEG quantization tables (DQT) and stream markers reflect the underlying JPEG encoder library or quality preset (encoder family), NOT definitive proof of a specific authoring application such as Canva or Adobe Photoshop.",
+  "standard_ijg_base_tables": {
+    "luma": [
+      16, 11, 10, 16, 24, 40, 51, 61,
+      12, 12, 14, 19, 26, 58, 60, 55,
+      14, 13, 16, 24, 40, 57, 69, 56,
+      14, 17, 22, 29, 51, 87, 80, 62,
+      18, 22, 37, 56, 68, 109, 103, 77,
+      24, 35, 55, 64, 81, 104, 113, 92,
+      49, 64, 78, 87, 103, 121, 120, 101,
+      72, 92, 95, 98, 112, 100, 103, 99
+    ],
+    "chroma": [
+      17, 18, 24, 47, 99, 99, 99, 99,
+      18, 21, 26, 66, 99, 99, 99, 99,
+      24, 26, 56, 99, 99, 99, 99, 99,
+      47, 66, 99, 99, 99, 99, 99, 99,
+      99, 99, 99, 99, 99, 99, 99, 99,
+      99, 99, 99, 99, 99, 99, 99, 99,
+      99, 99, 99, 99, 99, 99, 99, 99,
+      99, 99, 99, 99, 99, 99, 99, 99
+    ]
+  },
+  "adobe_photoshop_reference_tables": [
+    {
+      "label": "Adobe Photoshop Save-for-Web / Quality ~80-85 (High)",
+      "luma": [
+        6, 4, 4, 6, 10, 16, 20, 24,
+        5, 5, 6, 8, 10, 23, 24, 22,
+        6, 5, 6, 10, 16, 23, 28, 22,
+        6, 7, 9, 12, 20, 35, 32, 25,
+        7, 9, 15, 22, 27, 44, 41, 31,
+        10, 14, 22, 26, 32, 42, 45, 37,
+        20, 26, 31, 35, 41, 48, 48, 40,
+        29, 37, 38, 39, 45, 40, 41, 40
+      ]
+    },
+    {
+      "label": "Adobe Photoshop Level 10-12 / Ultra High Quality",
+      "luma": [
+        2, 2, 2, 2, 3, 4, 5, 6,
+        2, 2, 2, 2, 3, 5, 6, 6,
+        2, 2, 2, 3, 4, 6, 7, 6,
+        2, 2, 3, 4, 5, 9, 8, 6,
+        3, 3, 4, 6, 7, 11, 10, 8,
+        3, 4, 6, 6, 8, 10, 11, 9,
+        5, 6, 8, 9, 10, 12, 12, 10,
+        7, 9, 10, 10, 11, 10, 10, 10
+      ]
+    },
+    {
+      "label": "Adobe Custom Non-IJG Asymmetric Table (PS Q=60/Medium)",
+      "luma": [
+        10, 7, 9, 12, 17, 25, 31, 35,
+        8, 8, 10, 13, 18, 28, 32, 33,
+        9, 10, 11, 15, 22, 32, 36, 34,
+        12, 13, 15, 20, 29, 41, 43, 39,
+        17, 18, 22, 29, 39, 51, 51, 45,
+        25, 28, 32, 41, 51, 56, 56, 50,
+        31, 32, 36, 43, 51, 56, 56, 51,
+        35, 33, 34, 39, 45, 50, 51, 51
+      ]
+    }
+  ],
+  "encoder_profiles": [
+    {
+      "id": "ijg_skia_web",
+      "family": "IJG / libjpeg-turbo / Skia / Web Canvas Family",
+      "possible_software_examples": ["Chromium/Web Exports", "Skia", "Pillow", "Canva Web JPEG", "libjpeg-turbo"],
+      "criteria": {
+        "ijg_exact_match": true
+      },
+      "note": "Standard IJG quantization tables are shared by libjpeg, libjpeg-turbo, Skia, Chromium, Pillow, and many web apps (including Canva). DQT match alone CANNOT identify a specific app."
+    },
+    {
+      "id": "adobe_app14_encoder",
+      "family": "Adobe JPEG Encoder / APP14 + Custom/4:4:4 Pipeline",
+      "possible_software_examples": ["Adobe Photoshop", "Adobe Lightroom", "Adobe Illustrator"],
+      "criteria": {
+        "requires_app14": true
+      },
+      "note": "APP14 Adobe marker indicates an Adobe-compatible JPEG writer/color-transform pipeline; still requires corroborating metadata before naming a specific application."
+    },
+    {
+      "id": "progressive_web_optimizer",
+      "family": "Progressive Web / Social Re-encoder Family",
+      "possible_software_examples": ["MozJPEG", "Social Platforms", "Web Image Optimizers"],
+      "criteria": {
+        "progressive": true,
+        "subsampling": "4:2:0"
+      },
+      "note": "Progressive SOF2 with 4:2:0 chroma subsampling is common across web CDNs, messaging/social re-encoders, and Photoshop Save-for-Web progressive exports."
+    },
+    {
+      "id": "camera_isp_baseline",
+      "family": "Hardware Camera ISP / Baseline Baseline-DCT Pattern",
+      "possible_software_examples": ["Mobile/DSLR Camera ISP"],
+      "criteria": {
+        "progressive": false,
+        "subsampling_in": ["4:2:2", "4:2:0"],
+        "requires_camera_make_model": true
+      },
+      "note": "Baseline SOF0 combined with genuine camera Make/Model EXIF aligns with standard device camera capture encoders."
+    }
+  ]
+}

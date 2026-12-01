@@ -1,0 +1,132 @@
+{
+  "version": "1.0.0",
+  "description": "Configurable evidence-based application signature database for PDF/Image editing tool identification.",
+  "applications": [
+    {
+      "id": "adobe_acrobat",
+      "name": "Adobe Acrobat",
+      "category": "pdf_editor",
+      "metadata_patterns": [
+        "adobe acrobat",
+        "acrobat pro",
+        "acrobat standard",
+        "acrobat distiller",
+        "adobe pdf library"
+      ],
+      "xmp_patterns": ["acrobat", "adobe pdf library"],
+      "structural_markers": ["Adobe Acrobat Touchup / Edit PDF", "AcroForm/PieceInfo"]
+    },
+    {
+      "id": "adobe_photoshop",
+      "name": "Adobe Photoshop",
+      "category": "raster_editor",
+      "metadata_patterns": ["adobe photoshop", "photoshop"],
+      "xmp_patterns": ["photoshop:", "xmp.did:", "adobe:ns:meta/", "8bim"],
+      "structural_markers": ["APP13 Photoshop 8BIM", "Adobe DQT quantization profile"]
+    },
+    {
+      "id": "canva",
+      "name": "Canva",
+      "category": "design_editor",
+      "metadata_patterns": ["canva"],
+      "xmp_patterns": ["canva", "https://www.canva.com"],
+      "structural_markers": ["Skia/PDF with Canva XMP/templateId"]
+    },
+    {
+      "id": "foxit_pdf",
+      "name": "Foxit PDF Editor",
+      "category": "pdf_editor",
+      "metadata_patterns": ["foxit", "foxit pdf editor", "foxit phantompdf", "foxit reader"],
+      "xmp_patterns": ["foxit"],
+      "structural_markers": []
+    },
+    {
+      "id": "ilovepdf",
+      "name": "iLovePDF",
+      "category": "online_pdf_editor",
+      "metadata_patterns": ["ilovepdf"],
+      "xmp_patterns": ["ilovepdf"],
+      "structural_markers": []
+    },
+    {
+      "id": "smallpdf",
+      "name": "Smallpdf",
+      "category": "online_pdf_editor",
+      "metadata_patterns": ["smallpdf"],
+      "xmp_patterns": ["smallpdf"],
+      "structural_markers": []
+    },
+    {
+      "id": "libreoffice",
+      "name": "LibreOffice",
+      "category": "office_suite",
+      "metadata_patterns": ["libreoffice", "libreoffice writer", "libreoffice calc", "openoffice"],
+      "xmp_patterns": ["libreoffice"],
+      "structural_markers": []
+    },
+    {
+      "id": "gimp",
+      "name": "GIMP",
+      "category": "raster_editor",
+      "metadata_patterns": ["gimp"],
+      "xmp_patterns": ["gimp", "created with gimp"],
+      "structural_markers": []
+    },
+    {
+      "id": "snapseed",
+      "name": "Snapseed",
+      "category": "mobile_photo_editor",
+      "metadata_patterns": ["snapseed"],
+      "xmp_patterns": ["snapseed", "nik software"],
+      "structural_markers": []
+    },
+    {
+      "id": "picsart",
+      "name": "PicsArt",
+      "category": "mobile_photo_editor",
+      "metadata_patterns": ["picsart"],
+      "xmp_patterns": ["picsart"],
+      "structural_markers": []
+    },
+    {
+      "id": "sejda",
+      "name": "Sejda PDF",
+      "category": "online_pdf_editor",
+      "metadata_patterns": ["sejda"],
+      "xmp_patterns": ["sejda"],
+      "structural_markers": []
+    },
+    {
+      "id": "pdfescape",
+      "name": "PDFescape",
+      "category": "online_pdf_editor",
+      "metadata_patterns": ["pdfescape"],
+      "xmp_patterns": ["pdfescape"],
+      "structural_markers": []
+    },
+    {
+      "id": "adobe_illustrator",
+      "name": "Adobe Illustrator",
+      "category": "vector_editor",
+      "metadata_patterns": ["adobe illustrator", "illustrator"],
+      "xmp_patterns": ["illustrator", "aiprivatedata"],
+      "structural_markers": ["AIPRIVATE"]
+    },
+    {
+      "id": "microsoft_word",
+      "name": "Microsoft Word",
+      "category": "office_suite",
+      "metadata_patterns": ["microsoft word", "microsoft® word"],
+      "xmp_patterns": ["microsoft word"],
+      "structural_markers": []
+    },
+    {
+      "id": "skia_pdf",
+      "name": "Browser / Skia PDF Exporter",
+      "category": "browser_print",
+      "metadata_patterns": ["skia/pdf", "chromium", "mozilla/5.0"],
+      "xmp_patterns": [],
+      "structural_markers": []
+    }
+  ]
+}
