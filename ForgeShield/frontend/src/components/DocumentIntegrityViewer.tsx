@@ -17,6 +17,7 @@ interface DocumentItem {
   benford_result?: any;
   entropy_result?: any[];
   dna_result?: any;
+  edit_source_attribution?: any;
   hasIdMismatch?: boolean;
 }
 
@@ -293,6 +294,7 @@ export default function DocumentIntegrityViewer({
         benford_result: (doc as any).benford_result,
         entropy_result: (doc as any).entropy_result,
         dna_result: (doc as any).dna_result,
+        edit_source_attribution: (doc as any).edit_source_attribution,
         hasIdMismatch,
       };
     });
@@ -1043,7 +1045,7 @@ export default function DocumentIntegrityViewer({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 10 }}
                 style={{
-                  background: "rgba(15, 23, 42, 0.95)",
+                  background: "var(--bg-card)",
                   border: "1px solid var(--indigo)",
                   borderRadius: 12,
                   padding: 14,
@@ -1055,12 +1057,28 @@ export default function DocumentIntegrityViewer({
                 <div style={{ fontWeight: 700, color: "var(--indigo-light)", marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}>
                   <Sparkles size={14} /> AI Copilot Document Summary ({activeDoc.name})
                 </div>
+                {activeDoc.edit_source_attribution && (
+                  <div style={{
+                    marginBottom: 8,
+                    padding: "8px 10px",
+                    borderRadius: 8,
+                    background: "var(--bg-subtle)",
+                    border: "1px solid var(--border-subtle)",
+                    fontSize: 12,
+                  }}>
+                    <strong>Editing Tool / AI Attribution:</strong>{" "}
+                    <span style={{ color: activeDoc.edit_source_attribution.edited_or_synthetic ? "var(--hold)" : "var(--approve)", fontWeight: 700 }}>
+                      {activeDoc.edit_source_attribution.attributed_tool}
+                    </span>{" "}
+                    ({Math.round((activeDoc.edit_source_attribution.confidence || 0) * 100)}% via {activeDoc.edit_source_attribution.detection_method})
+                  </div>
+                )}
                 {activeDoc.score > 80 ? (
                   <p style={{ margin: 0 }}>
                     This document was analyzed by the 5-layer forensic engine. Digital signatures match official registries, metadata indicates standard creation parameters, and OCR field extraction confirmed 100% consistency with PAN and Aadhaar identity logs.
                   </p>
                 ) : (
-                  <p style={{ margin: 0, color: "#fca5a5" }}>
+                  <p style={{ margin: 0, color: "var(--reject)" }}>
                     Warning: Forensic inspection flagged potential anomalies in font spacing and last-modified dates. Direct verification with issuing authority is recommended.
                   </p>
                 )}

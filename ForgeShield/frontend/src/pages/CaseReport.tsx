@@ -354,7 +354,11 @@ export default function CaseReport({ caseId, onBack }: Props) {
                 </div>
                 <div>
                   <span style={{ fontSize: 10, color: "var(--text-muted)" }}>Net Monthly Salary</span>
-                  <div style={{ fontSize: 13, fontWeight: 700, marginTop: 2 }}>₹{parseFloat(details.monthly_salary).toLocaleString()}</div>
+                  <div style={{ fontSize: 13, fontWeight: 700, marginTop: 2 }}>
+                    {details.monthly_salary && !Number.isNaN(parseFloat(details.monthly_salary))
+                      ? `₹${parseFloat(details.monthly_salary).toLocaleString()}`
+                      : "—"}
+                  </div>
                 </div>
                 {details.cin && (
                   <div>
@@ -377,7 +381,9 @@ export default function CaseReport({ caseId, onBack }: Props) {
                 </div>
                 <div>
                   <span style={{ fontSize: 10, color: "var(--text-muted)" }}>Annual Turnover</span>
-                  <div style={{ fontSize: 13, fontWeight: 700, marginTop: 2 }}>₹{details.annual_turnover} Lakhs</div>
+                  <div style={{ fontSize: 13, fontWeight: 700, marginTop: 2 }}>
+                    {details.annual_turnover ? `₹${details.annual_turnover} Lakhs` : "—"}
+                  </div>
                 </div>
                 <div>
                   <span style={{ fontSize: 10, color: "var(--text-muted)" }}>Promoter Name</span>
@@ -464,7 +470,7 @@ export default function CaseReport({ caseId, onBack }: Props) {
               <div
                 key={idx}
                 style={{
-                  background: "rgba(15, 23, 42, 0.6)",
+                  background: "var(--bg-card)",
                   border: "1px solid var(--border-subtle)",
                   borderRadius: 8,
                   padding: "10px 12px",
@@ -531,7 +537,7 @@ export default function CaseReport({ caseId, onBack }: Props) {
               <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
                 {/* Trust Score Audit Trail Card */}
                 {analysis?.trust_score_audit && (
-                  <div className="card" style={{ padding: 20, border: "1px solid var(--border-subtle)", background: "rgba(15, 23, 42, 0.7)" }}>
+                  <div className="card" style={{ padding: 20, border: "1px solid var(--border-subtle)", background: "var(--bg-card)" }}>
                     <div style={{ fontWeight: 800, fontSize: 14, letterSpacing: "0.05em", color: "var(--indigo-light)", textTransform: "uppercase", marginBottom: 12 }}>
                       🔍 Deterministic Forensic Score Audit Trail (Penalty Engine)
                     </div>
@@ -591,6 +597,68 @@ export default function CaseReport({ caseId, onBack }: Props) {
                     <ScoreRing score={100 - analysis.relationship_risk_score} label="Relationship Safety" color={analysis.relationship_risk_score > 40 ? "var(--reject)" : "var(--approve)"} />
                   </div>
                 </div>
+
+                {/* Editing Tool & AI Model Attribution + LLM Narrative */}
+                {(analysis.edit_attribution && analysis.edit_attribution.length > 0 || analysis.ai_recommendation) && (
+                  <div className="card" style={{ padding: 20, border: "1px solid var(--border-subtle)", background: "var(--bg-card)", display: "flex", flexDirection: "column", gap: 16 }}>
+                    {analysis.ai_recommendation && (
+                      <div>
+                        <div style={{ fontWeight: 800, fontSize: 13, letterSpacing: "0.05em", color: "var(--indigo-light)", textTransform: "uppercase", marginBottom: 8 }}>
+                          🤖 Explainable AI Forensic Dossier & Narrative
+                        </div>
+                        <div style={{ fontSize: 13, lineHeight: 1.7, color: "var(--text-secondary)", whiteSpace: "pre-line", background: "var(--bg-subtle)", padding: "12px 14px", borderRadius: 8, border: "1px solid var(--border-subtle)" }}>
+                          {analysis.ai_recommendation}
+                        </div>
+                      </div>
+                    )}
+
+                    {analysis.edit_attribution && analysis.edit_attribution.length > 0 && (
+                      <div>
+                        <div style={{ fontWeight: 800, fontSize: 12, letterSpacing: "0.05em", color: "var(--accent-gold, #f59e0b)", textTransform: "uppercase", marginBottom: 10 }}>
+                          🛠️ Editing Software & AI Model Attribution (Per Document)
+                        </div>
+                        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 10 }}>
+                          {analysis.edit_attribution.map((item, idx) => {
+                            const attr = item.attribution;
+                            const isAlert = attr.edited_or_synthetic;
+                            const badgeColor = attr.is_ai_generated_or_edited ? "var(--reject)" : isAlert ? "var(--hold)" : "var(--approve)";
+                            return (
+                              <div key={idx} style={{
+                                padding: "12px 14px",
+                                borderRadius: 8,
+                                border: `1px solid ${isAlert ? "rgba(245, 158, 11, 0.35)" : "var(--border-subtle)"}`,
+                                background: isAlert ? "rgba(245, 158, 11, 0.06)" : "var(--bg-subtle)",
+                              }}>
+                                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 4 }}>
+                                  <span style={{ fontSize: 12, fontWeight: 700, color: "var(--text-primary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                                    {item.filename}
+                                  </span>
+                                  <span style={{
+                                    fontSize: 10, fontWeight: 800, padding: "2px 7px", borderRadius: 6,
+                                    background: `${badgeColor}20`, color: badgeColor, flexShrink: 0,
+                                  }}>
+                                    {attr.is_ai_generated_or_edited ? "AI MODEL" : isAlert ? "EDITED" : "CLEAN"} · {Math.round(attr.confidence * 100)}%
+                                  </span>
+                                </div>
+                                <div style={{ fontSize: 13, fontWeight: 700, color: badgeColor, marginBottom: 4 }}>
+                                  {attr.attributed_tool}
+                                </div>
+                                <div style={{ fontSize: 11, color: "var(--text-muted)" }}>
+                                  Method: {attr.detection_method}
+                                </div>
+                                {attr.evidence_signals && attr.evidence_signals.length > 0 && (
+                                  <div style={{ fontSize: 11, color: "var(--text-secondary)", marginTop: 6 }}>
+                                    {attr.evidence_signals.slice(0, 2).join(" · ")}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {/* Final Underwriting Decision */}
                 <AIDecision seed={seedVal} applicantType={details?.applicant_type || "corporate"} verdict={verdict || undefined} overallScore={analysis?.overall_score} />
@@ -715,7 +783,9 @@ export default function CaseReport({ caseId, onBack }: Props) {
                       <button
                         className="btn btn-ghost btn-sm"
                         style={{ padding: "8px 10px", flexShrink: 0 }}
-                        onClick={() => alert(`Generating and downloading: ${report.title}`)}
+                        onClick={handleDownloadPdf}
+                        disabled={downloading}
+                        title={`Download ${report.title} (PDF)`}
                       >
                         <Download size={14} />
                       </button>

@@ -75,6 +75,17 @@ export interface TamperResult {
   text_alignment_clean: boolean;
 }
 
+export interface EditSourceAttribution {
+  edited_or_synthetic: boolean;
+  attributed_tool: string;
+  tool_category: string;
+  is_ai_generated_or_edited: boolean;
+  confidence: number;
+  detection_method: string;
+  evidence_signals: string[];
+  summary: string;
+}
+
 export interface DocumentReport {
   filename: string;
   type: string;
@@ -92,6 +103,7 @@ export interface DocumentReport {
     metadata: Record<string, any>;
   };
   tamper_result?: TamperResult;
+  edit_source_attribution?: EditSourceAttribution;
   extracted_fields: Record<string, any>;
 }
 
@@ -232,6 +244,11 @@ export interface AnalysisResult {
     }>;
   };
   ai_recommendation: string;
+  edit_attribution?: Array<{
+    filename: string;
+    doc_type: string;
+    attribution: EditSourceAttribution;
+  }>;
   document_reports: DocumentReport[];
   graph_data: any;
   consistency_matrix?: any[];
