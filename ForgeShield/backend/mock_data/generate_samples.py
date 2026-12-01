@@ -27,6 +27,9 @@ def generate_all():
     gen_bank_statement()
     gen_land_record()
     gen_itr()
+    gen_adobe_edited_salary_slip()
+    gen_canva_bank_statement()
+    gen_llm_written_business_plan()
     print(f"\n[OK] All samples saved to: {OUTPUT_DIR}")
 
 
@@ -278,6 +281,146 @@ def gen_itr():
         mod_date="D:20240601000000+05'30'",
     )
     print("  [OK] itr_form16.pdf  [Annual income Rs. 12,00,000 = Rs. 1,00,000/month]")
+
+
+def gen_adobe_edited_salary_slip():
+    """Layer 7 test sample: Salary slip modified in Adobe Acrobat Pro with mid-line font mismatch & XMP history."""
+    out_path = OUTPUT_DIR / "adobe_edited_salary_slip.pdf"
+    try:
+        import fitz
+
+        doc = fitz.open()
+        page = doc.new_page()
+        page.insert_text((50, 60), "GREENTECH SOLUTIONS PRIVATE LIMITED", fontname="cour", fontsize=12)
+        page.insert_text((50, 82), "SALARY SLIP - JULY 2025", fontname="cour", fontsize=11)
+        page.insert_text((50, 110), "Employee Name : Rajesh Kumar   PAN : ABCDE1234F", fontname="cour", fontsize=10)
+        page.insert_text((50, 130), "Bank Account  : 3891245670     IFSC: CNRB0004521", fontname="cour", fontsize=10)
+        # Same-line font & size mismatch (Acrobat Edit PDF residue)
+        page.insert_text((50, 165), "Gross Monthly Pay: ", fontname="cour", fontsize=10)
+        page.insert_text((175, 161), "Rs. 2,45,000", fontname="helv", fontsize=12)
+        page.insert_text((265, 165), " (INR)", fontname="cour", fontsize=10)
+        page.insert_text((50, 190), "Net Credited Pay : ", fontname="cour", fontsize=10)
+        page.insert_text((175, 190), "Rs. 2,18,500", fontname="helv", fontsize=11)
+        # Invisible white text layer
+        page.insert_text((50, 225), "VERIFIED SAP PAYROLL ORIGINAL 85000", fontname="cour", fontsize=9, color=(1, 1, 1))
+
+        doc.set_metadata({
+            "creator": "SAP NetWeaver",
+            "producer": "Adobe PDF Library 17.0 / Acrobat Pro 23.0",
+            "creationDate": "D:20250701090000+05'30'",
+            "modDate": "D:20250714221500+05'30'",
+        })
+        xmp_xml = """<?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?>
+<x:xmpmeta xmlns:x="adobe:ns:meta/">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description rdf:about=""
+    xmlns:xmp="http://ns.adobe.com/xap/1.0/"
+    xmlns:pdf="http://ns.adobe.com/pdf/1.3/"
+    xmlns:xmpMM="http://ns.adobe.com/xap/1.0/mm/"
+    xmlns:stEvt="http://ns.adobe.com/xap/1.0/sType/ResourceEvent#">
+   <xmp:CreatorTool>Adobe Acrobat Pro DC 23.0</xmp:CreatorTool>
+   <pdf:Producer>Adobe PDF Library 17.0</pdf:Producer>
+   <xmp:CreateDate>2025-07-01T09:00:00+05:30</xmp:CreateDate>
+   <xmp:ModifyDate>2025-07-14T22:15:00+05:30</xmp:ModifyDate>
+   <xmpMM:DocumentID>uuid:11111111-2222-3333-4444-555555555555</xmpMM:DocumentID>
+   <xmpMM:InstanceID>uuid:aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee</xmpMM:InstanceID>
+   <xmpMM:History><rdf:Seq><rdf:li rdf:parseType="Resource">
+    <stEvt:action>saved</stEvt:action>
+    <stEvt:softwareAgent>Adobe Acrobat Pro 23.0</stEvt:softwareAgent>
+   </rdf:li></rdf:Seq></xmpMM:History>
+  </rdf:Description>
+ </rdf:RDF>
+</x:xmpmeta>
+<?xpacket end="w"?>"""
+        doc.set_xml_metadata(xmp_xml)
+        doc.save(str(out_path))
+        doc.close()
+        print("  [OK] adobe_edited_salary_slip.pdf")
+    except Exception as exc:
+        print(f"  [WARN] adobe_edited_salary_slip.pdf fallback: {exc}")
+
+
+def gen_canva_bank_statement():
+    """Layer 7 test sample: Bank statement exported from Canva consumer design tool."""
+    out_path = OUTPUT_DIR / "canva_bank_statement.pdf"
+    try:
+        import fitz
+
+        doc = fitz.open()
+        page = doc.new_page()
+        lines = [
+            "CANARA BANK — ACCOUNT STATEMENT (UNOFFICIAL EXPORT)",
+            "Account Holder : Rajesh Kumar",
+            "Account Number : 3891245670   IFSC: CNRB0004521",
+            "Statement Period: 01-06-2025 to 30-06-2025",
+            "01-06-2025  Opening Balance                      Rs. 45,000.00",
+            "05-06-2025  NEFT SALARY CREDIT                   Rs. 1,95,000.00",
+            "18-06-2025  UPI TRANSFER                         Rs. 12,500.00",
+            "30-06-2025  Closing Balance                      Rs. 2,27,500.00",
+        ]
+        y = 60
+        for line in lines:
+            page.insert_text((50, y), line, fontname="helv", fontsize=10)
+            y += 22
+
+        doc.set_metadata({
+            "creator": "Canva",
+            "producer": "Canva (Skia/PDF m122)",
+            "creationDate": "D:20250712113000+00'00'",
+            "modDate": "D:20250712113000+00'00'",
+        })
+        xmp_xml = """<?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?>
+<x:xmpmeta xmlns:x="adobe:ns:meta/">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description rdf:about=""
+    xmlns:xmp="http://ns.adobe.com/xap/1.0/"
+    xmlns:pdf="http://ns.adobe.com/pdf/1.3/"
+    xmlns:canva="https://www.canva.com/ns/1.0/">
+   <xmp:CreatorTool>Canva</xmp:CreatorTool>
+   <pdf:Producer>Canva</pdf:Producer>
+   <canva:templateId>DAF9kLmPq8R</canva:templateId>
+  </rdf:Description>
+ </rdf:RDF>
+</x:xmpmeta>
+<?xpacket end="w"?>"""
+        doc.set_xml_metadata(xmp_xml)
+        doc.save(str(out_path))
+        doc.close()
+        print("  [OK] canva_bank_statement.pdf")
+    except Exception as exc:
+        print(f"  [WARN] canva_bank_statement.pdf fallback: {exc}")
+
+
+def gen_llm_written_business_plan():
+    """Layer 7 test sample: Business plan containing LLM-generated stylometry and artifacts (>120 words)."""
+    out_path = OUTPUT_DIR / "llm_written_business_plan.pdf"
+    lines = [
+        "**Business Expansion Plan — Greentech Logistics**",
+        "### Executive Summary",
+        "Here is a comprehensive overview of our strategic expansion proposal prepared for [Your Name] on [Insert Date].",
+        "Furthermore, our organization demonstrates resilient operational scalability across regional supply chains.",
+        "Moreover, the proposed working capital facility optimizes inventory velocity while maintaining prudent leverage.",
+        "In addition, our management team leverages data-driven analytics to ensure sustainable profitability.",
+        "Additionally, the projected cash conversion cycle enhances liquidity coverage ratios across quarterly milestones.",
+        "Consequently, our revenue diversification strategy mitigates sector concentration risks effectively.",
+        "- Revenue Optimization: Implementing automated invoicing workflows across regional distribution hubs.",
+        "- Cost Rationalization: Streamlining vendor procurement contracts through centralized warehousing.",
+        "- Risk Governance: Enforcing monthly compliance reconciliations with statutory GST filings.",
+        "- Working Capital Discipline: Maintaining conservative receivable days and diversified bank relationships.",
+        "Furthermore, this structured framework aligns seamlessly with institutional underwriting standards.",
+        "Moreover, stakeholder transparency remains central to every operational milestone throughout the fiscal year.",
+        "In conclusion, this strategic roadmap positions the enterprise for measurable and sustainable growth.",
+        "Note: Prepared for [Company Name] credit appraisal submission. As an AI assistant, verify final figures.",
+    ]
+    _create_pdf(
+        out_path,
+        lines=lines,
+        creator="LibreOffice Writer 7.5",
+        producer="LibreOffice 7.5",
+        creation_date="D:20250715100000+05'30'",
+        mod_date="D:20250715100000+05'30'",
+    )
+    print("  [OK] llm_written_business_plan.pdf")
 
 
 def _create_pdf(path: Path, lines: list[str], creator: str = "", producer: str = "",
