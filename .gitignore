@@ -24,3 +24,7 @@ test_edit_attr_temp/
 .env.local
 .DS_Store
 Thumbs.db
+
+# Offline ML Model Weights (downloaded via scripts/download_ai_image_model.py)
+*.onnx
+*.onnx.tmp

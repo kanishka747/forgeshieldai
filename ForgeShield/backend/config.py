@@ -50,6 +50,27 @@ class Settings(BaseSettings):
     BALANCE_MATH_TOLERANCE: float = 50.0       # INR tolerance in balance check
     LAND_VALUATION_DEVIATION: float = 0.30     # >30% from market rate → flag
 
+    # ── Layer 7: Editor & Generator Attribution ───────────────────────
+    EDITOR_SIGNATURE_DB: str = str(BASE_DIR / "forensics" / "data" / "editor_signatures.json")
+    ATTRIBUTION_POLICY: str = str(BASE_DIR / "forensics" / "data" / "attribution_policy.yaml")
+    LLM_TEXT_HIGH_THRESHOLD: float = 0.80
+    LLM_TEXT_MEDIUM_THRESHOLD: float = 0.60
+    LLM_TEXT_MIN_WORDS: int = 120
+    SYNTHETIC_IMAGE_HIGH: float = 0.75
+    SYNTHETIC_IMAGE_MEDIUM: float = 0.55
+    ENABLE_PERPLEXITY: bool = False
+
+    # ── Digital Content Origin & Provenance (Advisory Only) ──────────
+    EDITING_TOOL_SIGNATURE_DB: str = str(BASE_DIR / "forensics" / "data" / "editing_tool_signatures.json")
+    JPEG_ENCODER_FINGERPRINT_DB: str = str(BASE_DIR / "forensics" / "data" / "jpeg_encoder_fingerprints.json")
+    AI_IMAGE_ONNX_MODEL_PATH: str = str(BASE_DIR / "forensics" / "models" / "community_forensics_vit_s_int8.onnx")
+    ENABLE_ONNX_AI_DETECTOR: bool = True
+    OPENAI_PROVENANCE_ENABLED: bool = False
+    OPENAI_API_KEY: str = ""
+    OPENAI_PROVENANCE_URL: str = "https://api.openai.com/v1/content_provenance_checks"
+    OPENAI_PROVENANCE_TIMEOUT: int = 15
+    IMAGE_FORENSICS_DEMO_MODE: bool = False
+
     # ── CORS ──────────────────────────────────────────────────────────
     CORS_ORIGINS: list[str] = [
         "http://localhost:5173",
