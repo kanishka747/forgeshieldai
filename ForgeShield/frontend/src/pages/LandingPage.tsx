@@ -81,7 +81,7 @@ function Particles() {
             width: `${p.width}px`,
             height: `${p.height}px`,
             borderRadius: "50%",
-            background: i % 3 === 0 ? "#6366f1" : i % 3 === 1 ? "#22d3ee" : "#f59e0b",
+            background: i % 3 === 0 ? "#2563eb" : i % 3 === 1 ? "#0d9488" : "#f59e0b",
             left: `${p.left}%`,
             top: `${p.top}%`,
             opacity: p.opacity,
@@ -274,7 +274,7 @@ export default function LandingPage({ onEnter, theme, onToggleTheme }: LandingPa
     {
       number: "1",
       icon: FileSearch,
-      color: "#6366f1",
+      color: "#2563eb",
       title: "Format & Syntax",
       description: "Performs low-level file analysis to detect anomalies in document layout, syntax structure, and signature validation.",
       features: [
@@ -287,7 +287,7 @@ export default function LandingPage({ onEnter, theme, onToggleTheme }: LandingPa
     {
       number: "2",
       icon: Cpu,
-      color: "#22d3ee",
+      color: "#0d9488",
       title: "Computational Math",
       description: "Verifies the mathematical calculations inside financial documents like salary slips, bank statements, and tax returns.",
       features: [
@@ -365,8 +365,8 @@ export default function LandingPage({ onEnter, theme, onToggleTheme }: LandingPa
   ];
 
   const stats = [
-    { icon: Shield, value: 5, suffix: " Layers", label: "of Fraud Detection", color: "#6366f1" },
-    { icon: Activity, value: 99, suffix: "%", label: "Detection Accuracy", color: "#22d3ee" },
+    { icon: Shield, value: 5, suffix: " Layers", label: "of Fraud Detection", color: "#2563eb" },
+    { icon: Activity, value: 99, suffix: "%", label: "Detection Accuracy", color: "#0d9488" },
     { icon: Zap, value: 30, suffix: "s", label: "Avg Analysis Time", color: "#f59e0b" },
     { icon: Lock, value: 100, suffix: "%", label: "Offline / RBI Compliant", color: "#10b981" },
     { icon: TrendingUp, value: 12, suffix: "+", label: "Fraud Signal Types", color: "#ec4899" },
@@ -374,8 +374,8 @@ export default function LandingPage({ onEnter, theme, onToggleTheme }: LandingPa
   ];
 
   const steps = [
-    { icon: Plus2, title: "Create a Case", color: "#6366f1", desc: "Bank officer opens a new loan case, inputs applicant name, loan amount, type, and branch." },
-    { icon: Upload, title: "Upload Documents", color: "#22d3ee", desc: "Upload PDFs or scanned images: Salary Slip, Bank Statement, ITR, Land Record, etc." },
+    { icon: Plus2, title: "Create a Case", color: "#2563eb", desc: "Bank officer opens a new loan case, inputs applicant name, loan amount, type, and branch." },
+    { icon: Upload, title: "Upload Documents", color: "#0d9488", desc: "Upload PDFs or scanned images: Salary Slip, Bank Statement, ITR, Land Record, etc." },
     { icon: Cpu, title: "AI Forensic Engine Runs", color: "#f59e0b", desc: "ForgeShield runs all 5 layers in parallel — metadata, ELA, OCR, cross-checks, GST, graph." },
     { icon: Eye, title: "Review Findings", color: "#10b981", desc: "Underwriter reviews per-document reports, ELA heatmaps, and entity relationship graphs." },
     { icon: CheckCircle, title: "Verdict & PDF Report", color: "#ec4899", desc: "System issues APPROVE / HOLD / REJECT with confidence score and a downloadable forensic PDF." },
@@ -403,7 +403,7 @@ export default function LandingPage({ onEnter, theme, onToggleTheme }: LandingPa
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <div style={{
             width: 42, height: 42,
-            background: "linear-gradient(135deg, #6366f1, #22d3ee)",
+            background: "linear-gradient(135deg, #2563eb, #0d9488)",
             borderRadius: 12,
             display: "flex", alignItems: "center", justifyContent: "center",
             boxShadow: "0 4px 16px rgba(99,102,241,0.5)",
@@ -412,7 +412,7 @@ export default function LandingPage({ onEnter, theme, onToggleTheme }: LandingPa
           </div>
           <div>
             <div style={{ fontWeight: 800, fontSize: 18, letterSpacing: "-0.5px", color: "var(--text-primary)" }}>
-              ForgeShield<span style={{ color: "#6366f1" }}> AI</span>
+              ForgeShield<span style={{ color: "#2563eb" }}> AI</span>
             </div>
             <div style={{ fontSize: 10, color: "var(--text-muted)", letterSpacing: "0.05em" }}>
               Document Intelligence Platform
@@ -432,7 +432,7 @@ export default function LandingPage({ onEnter, theme, onToggleTheme }: LandingPa
                 textDecoration: "none",
                 transition: "color 0.2s",
               }}
-              onMouseEnter={e => (e.currentTarget.style.color = "#6366f1")}
+              onMouseEnter={e => (e.currentTarget.style.color = "#2563eb")}
               onMouseLeave={e => (e.currentTarget.style.color = "var(--text-secondary)")}
             >
               {link}
@@ -471,7 +471,7 @@ export default function LandingPage({ onEnter, theme, onToggleTheme }: LandingPa
               width: 52, height: 28,
               borderRadius: 20,
               border: "1px solid var(--border-default)",
-              background: theme === "dark" ? "#6366f120" : "#f1f5f9",
+              background: theme === "dark" ? "#2563eb20" : "#f1f5f9",
               cursor: "pointer",
               padding: 3,
               display: "flex",
@@ -484,7 +484,7 @@ export default function LandingPage({ onEnter, theme, onToggleTheme }: LandingPa
               width: 22, height: 22,
               borderRadius: "50%",
               background: theme === "dark"
-                ? "linear-gradient(135deg, #6366f1, #22d3ee)"
+                ? "linear-gradient(135deg, #2563eb, #0d9488)"
                 : "linear-gradient(135deg, #f59e0b, #f97316)",
               transform: theme === "dark" ? "translateX(0)" : "translateX(24px)",
               transition: "transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55)",
@@ -503,7 +503,7 @@ export default function LandingPage({ onEnter, theme, onToggleTheme }: LandingPa
             onClick={onEnter}
             style={{
               padding: "10px 22px",
-              background: "linear-gradient(135deg, #6366f1, #4f46e5)",
+              background: "linear-gradient(135deg, #2563eb, #1d4ed8)",
               color: "white",
               border: "none",
               borderRadius: 10,
@@ -545,7 +545,7 @@ export default function LandingPage({ onEnter, theme, onToggleTheme }: LandingPa
           position: "absolute",
           width: 600, height: 600,
           borderRadius: "50%",
-          background: "radial-gradient(circle, #6366f115, transparent 70%)",
+          background: "radial-gradient(circle, #2563eb15, transparent 70%)",
           top: "10%", left: "5%",
           animation: "pulse-orb 6s ease-in-out infinite",
         }} />
@@ -553,7 +553,7 @@ export default function LandingPage({ onEnter, theme, onToggleTheme }: LandingPa
           position: "absolute",
           width: 500, height: 500,
           borderRadius: "50%",
-          background: "radial-gradient(circle, #22d3ee10, transparent 70%)",
+          background: "radial-gradient(circle, #0d948810, transparent 70%)",
           bottom: "5%", right: "5%",
           animation: "pulse-orb 8s ease-in-out infinite reverse",
         }} />
@@ -585,11 +585,11 @@ export default function LandingPage({ onEnter, theme, onToggleTheme }: LandingPa
             gap: 8,
             padding: "8px 18px",
             borderRadius: 100,
-            border: "1px solid #6366f140",
-            background: "#6366f110",
+            border: "1px solid #2563eb40",
+            background: "#2563eb10",
             fontSize: 12,
             fontWeight: 600,
-            color: "#818cf8",
+            color: "#3b82f6",
             marginBottom: 28,
             letterSpacing: "0.05em",
           }}>
@@ -612,7 +612,7 @@ export default function LandingPage({ onEnter, theme, onToggleTheme }: LandingPa
           }}>
             <span style={{ color: "var(--text-primary)" }}>Forge</span>
             <span style={{
-              background: "linear-gradient(135deg, #6366f1, #22d3ee, #f59e0b)",
+              background: "linear-gradient(135deg, #2563eb, #0d9488, #f59e0b)",
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
               backgroundClip: "text",
@@ -676,7 +676,7 @@ export default function LandingPage({ onEnter, theme, onToggleTheme }: LandingPa
             margin: "0 auto 18px",
             fontWeight: 400,
           }}>
-            India's most advanced <strong style={{ color: "#6366f1", fontWeight: 700 }}>7-layer document forensic intelligence platform</strong> built specifically for Canara Bank's loan underwriting operations.
+            India's most advanced <strong style={{ color: "#2563eb", fontWeight: 700 }}>7-layer document forensic intelligence platform</strong> built specifically for Canara Bank's loan underwriting operations.
           </p>
 
           <p style={{
@@ -695,7 +695,7 @@ export default function LandingPage({ onEnter, theme, onToggleTheme }: LandingPa
               onClick={onEnter}
               style={{
                 padding: "16px 36px",
-                background: "linear-gradient(135deg, #6366f1, #4f46e5)",
+                background: "linear-gradient(135deg, #2563eb, #1d4ed8)",
                 color: "white",
                 border: "none",
                 borderRadius: 12,
@@ -737,8 +737,8 @@ export default function LandingPage({ onEnter, theme, onToggleTheme }: LandingPa
                 background: "var(--bg-card)",
               }}
               onMouseEnter={e => {
-                (e.currentTarget as HTMLElement).style.borderColor = "#6366f1";
-                (e.currentTarget as HTMLElement).style.color = "#818cf8";
+                (e.currentTarget as HTMLElement).style.borderColor = "#2563eb";
+                (e.currentTarget as HTMLElement).style.color = "#3b82f6";
               }}
               onMouseLeave={e => {
                 (e.currentTarget as HTMLElement).style.borderColor = "var(--border-default)";
@@ -760,8 +760,8 @@ export default function LandingPage({ onEnter, theme, onToggleTheme }: LandingPa
           }}>
             {[
               { label: "RBI Compliant", icon: Shield, color: "#10b981" },
-              { label: "Offline AI", icon: Lock, color: "#6366f1" },
-              { label: "5-Layer Detection", icon: Layers, color: "#22d3ee" },
+              { label: "Offline AI", icon: Lock, color: "#2563eb" },
+              { label: "5-Layer Detection", icon: Layers, color: "#0d9488" },
               { label: "Real-time Analysis", icon: Zap, color: "#f59e0b" },
             ].map(({ label, icon: Icon, color }) => (
               <div key={label} style={{ display: "flex", alignItems: "center", gap: 7, color: "var(--text-muted)", fontSize: 13 }}>
@@ -809,20 +809,20 @@ export default function LandingPage({ onEnter, theme, onToggleTheme }: LandingPa
       {/* ── 5-AGENT PIPELINE SECTION ───────────────────────────── */}
       <section id="agents" style={{
         padding: "100px 60px",
-        background: "rgba(10, 15, 30, 0.4)",
+        background: "var(--bg-surface-alt)",
         borderBottom: "1px solid var(--border-subtle)",
         position: "relative",
       }}>
         <div style={{ maxWidth: 1200, margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: 60 }}>
             <div style={{
-              fontSize: 12, fontWeight: 700, color: "#6366f1",
+              fontSize: 12, fontWeight: 700, color: "#2563eb",
               textTransform: "uppercase", letterSpacing: "0.15em", marginBottom: 16,
             }}>
               Autonomous Collaboration
             </div>
             <h2 style={{ fontSize: 38, fontWeight: 900, marginBottom: 16, color: "var(--text-primary)" }}>
-              The 5-Agent <span style={{ color: "#6366f1" }}>Collaborative Pipeline</span>
+              The 5-Agent <span style={{ color: "#2563eb" }}>Collaborative Pipeline</span>
             </h2>
             <p style={{ fontSize: 16, color: "var(--text-secondary)", maxWidth: 680, margin: "0 auto", lineHeight: 1.7 }}>
               Five specialized AI agents orchestrate the forensic pipeline autonomously, ensuring comprehensive fraud and compliance checks.
@@ -842,7 +842,7 @@ export default function LandingPage({ onEnter, theme, onToggleTheme }: LandingPa
                 role: "Identify Documents",
                 desc: "OCR classifications instantly categorize files as PAN, Aadhaar, ITR, bank statements, or salary slips.",
                 icon: FileSearch,
-                color: "#6366f1",
+                color: "#2563eb",
               },
               {
                 num: "2",
@@ -850,7 +850,7 @@ export default function LandingPage({ onEnter, theme, onToggleTheme }: LandingPa
                 role: "Pixel & Math Scans",
                 desc: "Executes ELA pixel forensics, Benford's Law analysis, and numeric entropy checks.",
                 icon: Cpu,
-                color: "#22d3ee",
+                color: "#0d9488",
               },
               {
                 num: "3",
@@ -924,14 +924,14 @@ export default function LandingPage({ onEnter, theme, onToggleTheme }: LandingPa
           {/* Left: steps */}
           <div>
             <div style={{
-              fontSize: 12, fontWeight: 700, color: "#6366f1",
+              fontSize: 12, fontWeight: 700, color: "#2563eb",
               textTransform: "uppercase", letterSpacing: "0.15em", marginBottom: 16,
             }}>
               Workflow
             </div>
             <h2 style={{ fontSize: 42, fontWeight: 900, lineHeight: 1.1, marginBottom: 16, letterSpacing: "-1px", color: "var(--text-primary)" }}>
               How ForgeShield<br />
-              <span style={{ color: "#6366f1" }}>Works</span>
+              <span style={{ color: "#2563eb" }}>Works</span>
             </h2>
             <p style={{ fontSize: 16, color: "var(--text-secondary)", marginBottom: 48, lineHeight: 1.7 }}>
               From document upload to forensic verdict in under 30 seconds — a fully automated, auditable underwriting process.
@@ -962,10 +962,10 @@ export default function LandingPage({ onEnter, theme, onToggleTheme }: LandingPa
               <div style={{
                 position: "absolute", top: 0, right: 0,
                 width: 200, height: 200,
-                background: "radial-gradient(circle, #6366f120, transparent)",
+                background: "radial-gradient(circle, #2563eb20, transparent)",
               }} />
 
-              <div style={{ fontSize: 13, fontWeight: 700, color: "#6366f1", marginBottom: 20, textTransform: "uppercase", letterSpacing: "0.1em" }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: "#2563eb", marginBottom: 20, textTransform: "uppercase", letterSpacing: "0.1em" }}>
                 Sample Analysis Output
               </div>
 
@@ -974,7 +974,7 @@ export default function LandingPage({ onEnter, theme, onToggleTheme }: LandingPa
                 { label: "Authenticity Score", value: "72%", color: "#f59e0b", bar: 72 },
                 { label: "Consistency Score", value: "45%", color: "#ef4444", bar: 45 },
                 { label: "Graph Risk Score", value: "18%", color: "#10b981", bar: 18 },
-                { label: "Overall Risk", value: "63%", color: "#6366f1", bar: 63 },
+                { label: "Overall Risk", value: "63%", color: "#2563eb", bar: 63 },
               ].map((item) => (
                 <div key={item.label} style={{ marginBottom: 18 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6, fontSize: 13 }}>
@@ -1043,7 +1043,7 @@ export default function LandingPage({ onEnter, theme, onToggleTheme }: LandingPa
         <div style={{ maxWidth: 1200, margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: 64 }}>
             <div style={{
-              fontSize: 12, fontWeight: 700, color: "#22d3ee",
+              fontSize: 12, fontWeight: 700, color: "#0d9488",
               textTransform: "uppercase", letterSpacing: "0.15em", marginBottom: 16,
             }}>
               Detection Architecture
@@ -1084,9 +1084,9 @@ export default function LandingPage({ onEnter, theme, onToggleTheme }: LandingPa
           {/* Pipeline visual */}
           <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
             {[
-              { label: "Document Upload", sub: "PDF / JPG / PNG", color: "#6366f1", icon: Database },
-              { label: "Layer 1: Forensics", sub: "Metadata · ELA · Fonts", color: "#6366f1", icon: FileSearch },
-              { label: "Layer 2: Semantics", sub: "Income · Dates · Identity", color: "#22d3ee", icon: Layers },
+              { label: "Document Upload", sub: "PDF / JPG / PNG", color: "#2563eb", icon: Database },
+              { label: "Layer 1: Forensics", sub: "Metadata · ELA · Fonts", color: "#2563eb", icon: FileSearch },
+              { label: "Layer 2: Semantics", sub: "Income · Dates · Identity", color: "#0d9488", icon: Layers },
               { label: "Layer 2.5: GST Verification", sub: "GSTIN · Ghost Firms · Turnover", color: "#f59e0b", icon: Database },
               { label: "Layer 3: Graph Engine", sub: "Double Pledging · Guarantors", color: "#10b981", icon: Network },
               { label: "Layer 4: AI Verdict", sub: "Ollama Gemma · PDF Report", color: "#ec4899", icon: Brain },
@@ -1159,7 +1159,7 @@ export default function LandingPage({ onEnter, theme, onToggleTheme }: LandingPa
       {/* ── CTA BANNER ─────────────────────────────────────────── */}
       <section style={{
         padding: "80px 60px",
-        background: "linear-gradient(135deg, #6366f115, #22d3ee08, #f59e0b08)",
+        background: "linear-gradient(135deg, #2563eb15, #0d948808, #f59e0b08)",
         borderTop: "1px solid var(--border-subtle)",
         textAlign: "center",
         position: "relative",
@@ -1170,18 +1170,18 @@ export default function LandingPage({ onEnter, theme, onToggleTheme }: LandingPa
           transform: "translate(-50%, -50%)",
           width: 700, height: 700,
           borderRadius: "50%",
-          background: "radial-gradient(circle, #6366f106, transparent 70%)",
+          background: "radial-gradient(circle, #2563eb06, transparent 70%)",
           pointerEvents: "none",
         }} />
 
         <div style={{ position: "relative", zIndex: 1 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, color: "#6366f1", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: 20 }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: "#2563eb", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: 20 }}>
             Ready to Start?
           </div>
           <h2 style={{ fontSize: 48, fontWeight: 900, marginBottom: 18, letterSpacing: "-1.5px", color: "var(--text-primary)" }}>
             Secure Every Loan.<br />
             <span style={{
-              background: "linear-gradient(135deg, #6366f1, #22d3ee)",
+              background: "linear-gradient(135deg, #2563eb, #0d9488)",
               WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text",
             }}>
               Detect Every Fraud.
@@ -1195,7 +1195,7 @@ export default function LandingPage({ onEnter, theme, onToggleTheme }: LandingPa
             onClick={onEnter}
             style={{
               padding: "18px 48px",
-              background: "linear-gradient(135deg, #6366f1, #22d3ee)",
+              background: "linear-gradient(135deg, #2563eb, #0d9488)",
               color: "white",
               border: "none",
               borderRadius: 14,
@@ -1236,7 +1236,7 @@ export default function LandingPage({ onEnter, theme, onToggleTheme }: LandingPa
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <div style={{
             width: 32, height: 32,
-            background: "linear-gradient(135deg, #6366f1, #22d3ee)",
+            background: "linear-gradient(135deg, #2563eb, #0d9488)",
             borderRadius: 8,
             display: "flex", alignItems: "center", justifyContent: "center",
           }}>

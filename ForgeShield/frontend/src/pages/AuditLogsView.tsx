@@ -19,13 +19,14 @@ export default function AuditLogsView() {
   const [actionFilter, setActionFilter] = useState("ALL");
   const [roleFilter, setRoleFilter] = useState("ALL");
 
-  useEffect(() => {
-    loadLogs();
-  }, []);
-
   const loadLogs = () => {
     setLogs(getAuditLogs().reverse()); // Show newest logs first
   };
+
+  useEffect(() => {
+    const id = setTimeout(() => loadLogs(), 0);
+    return () => clearTimeout(id);
+  }, []);
 
   const handleClearLogs = () => {
     if (window.confirm("WARNING: You are about to permanently delete all security audit logs. This action cannot be undone and will be logged. Proceed?")) {
@@ -69,7 +70,7 @@ export default function AuditLogsView() {
       return { bg: "#10b98115", text: "#10b981", border: "#10b98130" };
     }
     if (action.includes("CREATE") || action.includes("RUN")) {
-      return { bg: "#22d3ee15", text: "#22d3ee", border: "#22d3ee30" };
+      return { bg: "rgba(13, 148, 136, 0.12)", text: "var(--cyan)", border: "rgba(13, 148, 136, 0.3)" };
     }
     return { bg: "rgba(99,102,241,0.1)", text: "var(--indigo-light)", border: "var(--border-subtle)" };
   };
@@ -142,7 +143,7 @@ export default function AuditLogsView() {
         {[
           { label: "Total Logged Actions", val: logs.length, color: "var(--indigo)" },
           { label: "Critical Failures / Lockouts", val: logs.filter(l => l.action.includes("FAIL") || l.action.includes("LOCKOUT")).length, color: "#ef4444" },
-          { label: "Intake Actions (Cases/Runs)", val: logs.filter(l => l.action.includes("CREATE") || l.action.includes("RUN")).length, color: "#22d3ee" },
+          { label: "Intake Actions (Cases/Runs)", val: logs.filter(l => l.action.includes("CREATE") || l.action.includes("RUN")).length, color: "var(--cyan)" },
         ].map(st => (
           <div key={st.label} style={{
             background: "var(--bg-card)", padding: "18px 20px", borderRadius: 12,

@@ -1,50 +1,54 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
 
 /* ══════════════════════════════════════════════════════════════════
-   FORGESHIELD AI — DESIGN SYSTEM
-   Dual theme (dark/light) with glassmorphism and cyberpunk accents
+   FORGESHIELD AI — INSTITUTIONAL BANKING DESIGN SYSTEM
+   Canara Bank Underwriting Intelligence — Executive Slate & Pearl
    ══════════════════════════════════════════════════════════════════ */
 
-/* ── DARK THEME (default) ───────────────────────────────────────────── */
+/* ── DARK THEME (Executive Midnight Slate) ─────────────────────────── */
 :root,
 [data-theme="dark"] {
   /* Color palette */
-  --bg-base: #020817;
-  --bg-surface: #0f172a;
-  --bg-card: #1e293b;
-  --bg-card-hover: #263347;
-  --bg-glass: rgba(30, 41, 59, 0.7);
-  --bg-glass-header: rgba(2, 8, 23, 0.85);
+  --bg-base: #0b111e;
+  --bg-surface: #111827;
+  --bg-surface-alt: #0e1628;
+  --bg-card: #161f30;
+  --bg-card-hover: #1e293b;
+  --bg-subtle: rgba(148, 163, 184, 0.06);
+  --bg-glass: rgba(17, 24, 39, 0.86);
+  --bg-glass-header: rgba(11, 17, 30, 0.9);
 
-  --border-subtle: rgba(99, 102, 241, 0.15);
-  --border-default: rgba(99, 102, 241, 0.3);
-  --border-strong: rgba(99, 102, 241, 0.6);
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-default: rgba(59, 130, 246, 0.28);
+  --border-strong: rgba(59, 130, 246, 0.55);
 
-  /* Brand colors */
-  --indigo: #6366f1;
-  --indigo-light: #818cf8;
-  --indigo-dark: #4f46e5;
-  --cyan: #22d3ee;
-  --cyan-dark: #0891b2;
+  /* Brand colors — Canara Royal Blue, Sovereign Teal & Gold */
+  --indigo: #2563eb;
+  --indigo-light: #60a5fa;
+  --indigo-dark: #1d4ed8;
+  --cyan: #14b8a6;
+  --cyan-dark: #0d9488;
+  --accent-gold: #f59e0b;
 
   /* Status colors */
   --approve: #10b981;
-  --approve-bg: rgba(16, 185, 129, 0.1);
+  --approve-bg: rgba(16, 185, 129, 0.12);
   --hold: #f59e0b;
-  --hold-bg: rgba(245, 158, 11, 0.1);
+  --hold-bg: rgba(245, 158, 11, 0.12);
   --reject: #ef4444;
-  --reject-bg: rgba(239, 68, 68, 0.1);
+  --reject-bg: rgba(239, 68, 68, 0.12);
 
   /* Severity */
   --severity-high: #ef4444;
   --severity-medium: #f59e0b;
   --severity-low: #3b82f6;
-  --severity-info: #6b7280;
+  --severity-info: #94a3b8;
 
   /* Text */
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
   --text-muted: #64748b;
+  --grid-line: rgba(148, 163, 184, 0.035);
 
   /* Typography */
   --font-sans: 'Inter', system-ui, sans-serif;
@@ -57,59 +61,63 @@
   --radius-xl: 24px;
 
   /* Shadows */
-  --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.4);
-  --shadow-glow: 0 0 30px rgba(99, 102, 241, 0.2);
-  --shadow-approve: 0 0 20px rgba(16, 185, 129, 0.25);
-  --shadow-hold: 0 0 20px rgba(245, 158, 11, 0.25);
-  --shadow-reject: 0 0 20px rgba(239, 68, 68, 0.25);
+  --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.32);
+  --shadow-glow: 0 0 24px rgba(37, 99, 235, 0.22);
+  --shadow-approve: 0 0 18px rgba(16, 185, 129, 0.22);
+  --shadow-hold: 0 0 18px rgba(245, 158, 11, 0.22);
+  --shadow-reject: 0 0 18px rgba(239, 68, 68, 0.22);
 }
 
-/* ── LIGHT THEME ────────────────────────────────────────────────────── */
+/* ── LIGHT THEME (Daylight Institutional Pearl) ────────────────────── */
 [data-theme="light"] {
   /* Color palette */
-  --bg-base: #f8fafc;
-  --bg-surface: #f1f5f9;
+  --bg-base: #f6f8fc;
+  --bg-surface: #ffffff;
+  --bg-surface-alt: #eef2f7;
   --bg-card: #ffffff;
   --bg-card-hover: #f8fafc;
-  --bg-glass: rgba(255, 255, 255, 0.75);
-  --bg-glass-header: rgba(248, 250, 252, 0.92);
+  --bg-subtle: rgba(15, 23, 42, 0.035);
+  --bg-glass: rgba(255, 255, 255, 0.92);
+  --bg-glass-header: rgba(255, 255, 255, 0.94);
 
-  --border-subtle: rgba(99, 102, 241, 0.12);
-  --border-default: rgba(99, 102, 241, 0.25);
-  --border-strong: rgba(99, 102, 241, 0.5);
+  --border-subtle: rgba(15, 23, 42, 0.09);
+  --border-default: rgba(29, 78, 216, 0.22);
+  --border-strong: rgba(29, 78, 216, 0.45);
 
-  /* Brand colors */
-  --indigo: #6366f1;
-  --indigo-light: #4f46e5;
-  --indigo-dark: #3730a3;
-  --cyan: #0891b2;
-  --cyan-dark: #0e7490;
+  /* Brand colors — Canara Cobalt, Deep Teal & Warm Gold */
+  --indigo: #1d4ed8;
+  --indigo-light: #1e40af;
+  --indigo-dark: #1e3a8a;
+  --cyan: #0f766e;
+  --cyan-dark: #115e59;
+  --accent-gold: #d97706;
 
   /* Status colors */
   --approve: #059669;
-  --approve-bg: rgba(5, 150, 105, 0.08);
+  --approve-bg: rgba(5, 150, 105, 0.09);
   --hold: #d97706;
-  --hold-bg: rgba(217, 119, 6, 0.08);
+  --hold-bg: rgba(217, 119, 6, 0.09);
   --reject: #dc2626;
-  --reject-bg: rgba(220, 38, 38, 0.08);
+  --reject-bg: rgba(220, 38, 38, 0.09);
 
   /* Severity */
   --severity-high: #dc2626;
   --severity-medium: #d97706;
   --severity-low: #2563eb;
-  --severity-info: #6b7280;
+  --severity-info: #64748b;
 
   /* Text */
   --text-primary: #0f172a;
   --text-secondary: #334155;
   --text-muted: #64748b;
+  --grid-line: rgba(15, 23, 42, 0.03);
 
   /* Shadows */
-  --shadow-card: 0 4px 24px rgba(15, 23, 42, 0.08);
-  --shadow-glow: 0 0 30px rgba(99, 102, 241, 0.15);
-  --shadow-approve: 0 0 20px rgba(5, 150, 105, 0.15);
-  --shadow-hold: 0 0 20px rgba(217, 119, 6, 0.15);
-  --shadow-reject: 0 0 20px rgba(220, 38, 38, 0.15);
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 8px 24px rgba(15, 23, 42, 0.05);
+  --shadow-glow: 0 4px 24px rgba(29, 78, 216, 0.14);
+  --shadow-approve: 0 4px 18px rgba(5, 150, 105, 0.14);
+  --shadow-hold: 0 4px 18px rgba(217, 119, 6, 0.14);
+  --shadow-reject: 0 4px 18px rgba(220, 38, 38, 0.14);
 }
 
 /* ── Reset ──────────────────────────────────────────────────────────── */
@@ -133,8 +141,8 @@ body::before {
   position: fixed;
   inset: 0;
   background-image:
-    linear-gradient(rgba(99, 102, 241, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(99, 102, 241, 0.03) 1px, transparent 1px);
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
   background-size: 40px 40px;
   pointer-events: none;
   z-index: 0;
@@ -267,7 +275,7 @@ body::before {
 .btn-primary {
   background: var(--indigo);
   color: white;
-  box-shadow: 0 4px 12px rgba(99,102,241,0.4);
+  box-shadow: 0 4px 14px rgba(29, 78, 216, 0.32);
 }
 .btn-primary:hover { background: var(--indigo-dark); transform: translateY(-1px); }
 
@@ -276,7 +284,7 @@ body::before {
   color: var(--text-secondary);
   border: 1px solid var(--border-subtle);
 }
-.btn-ghost:hover { background: rgba(255,255,255,0.04); color: var(--text-primary); }
+.btn-ghost:hover { background: var(--bg-subtle); color: var(--text-primary); }
 
 .btn-danger { background: rgba(239,68,68,0.15); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); }
 .btn-danger:hover { background: rgba(239,68,68,0.25); }
@@ -306,7 +314,7 @@ body::before {
 }
 .form-input:focus {
   border-color: var(--indigo);
-  box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+  box-shadow: 0 0 0 3px rgba(37,99,235,0.16);
 }
 
 .form-select {
@@ -374,7 +382,7 @@ body::before {
 /* ── Scrollbar ──────────────────────────────────────────────────────── */
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(99,102,241,0.3); border-radius: 3px; }
+::-webkit-scrollbar-thumb { background: var(--border-default); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--indigo); }
 
 /* ── Upload zone ────────────────────────────────────────────────────── */
@@ -385,11 +393,11 @@ body::before {
   text-align: center;
   cursor: pointer;
   transition: all 0.2s;
-  background: rgba(99,102,241,0.02);
+  background: var(--bg-subtle);
 }
 .upload-zone:hover, .upload-zone.drag-over {
   border-color: var(--indigo);
-  background: rgba(99,102,241,0.06);
+  background: rgba(37, 99, 235, 0.07);
 }
 
 /* ── Animated gradient text ─────────────────────────────────────────── */
@@ -400,9 +408,9 @@ body::before {
 }
 
 .gradient-text {
-  background: linear-gradient(135deg, var(--indigo-light), var(--cyan), var(--indigo));
+  background: linear-gradient(135deg, var(--indigo), var(--cyan), var(--accent-gold));
   background-size: 200% 200%;
-  animation: gradient-shift 4s ease infinite;
+  animation: gradient-shift 5s ease infinite;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;

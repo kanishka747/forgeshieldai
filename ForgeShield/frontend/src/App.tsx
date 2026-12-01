@@ -1,8 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   LayoutDashboard, Plus, BarChart3,
   Shield, MapPin, Sun, Moon, LogOut, User,
-  ShieldAlert, AlertTriangle, Clock, RefreshCw, Lock
+  ShieldAlert, AlertTriangle, Clock, RefreshCw, Lock, Share2
 } from "lucide-react";
 import "./index.css";
 
@@ -56,6 +56,14 @@ export default function App() {
     document.documentElement.setAttribute("data-theme", theme);
   }, [theme]);
 
+  const handleAutoLogout = useCallback(() => {
+    logout();
+    setSession(null);
+    setShowSessionWarning(false);
+    setPage({ name: "landing" });
+    alert("Your security session has expired due to 15 minutes of inactivity. Please sign in again.");
+  }, []);
+
   /* ── Session monitoring countdown loop ─────────────────────── */
   useEffect(() => {
     if (!session) return;
@@ -80,7 +88,7 @@ export default function App() {
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [session, page]);
+  }, [session, page, handleAutoLogout]);
 
   /* ── User Inactivity Extension (throttle to 10s) ───────────── */
   useEffect(() => {
@@ -140,14 +148,6 @@ export default function App() {
     setPage({ name: "landing" });
   };
 
-  const handleAutoLogout = () => {
-    logout();
-    setSession(null);
-    setShowSessionWarning(false);
-    setPage({ name: "landing" });
-    alert("Your security session has expired due to 15 minutes of inactivity. Please sign in again.");
-  };
-
   const handleExtendSession = () => {
     extendSession();
     const updated = getSession();
@@ -184,11 +184,11 @@ export default function App() {
         <div style={{ textAlign: "center" }}>
           <div style={{
             width: 56, height: 56,
-            background: "linear-gradient(135deg, #6366f1, #22d3ee)",
+            background: "linear-gradient(135deg, var(--indigo), var(--cyan))",
             borderRadius: 14,
             display: "flex", alignItems: "center", justifyContent: "center",
             margin: "0 auto 20px",
-            boxShadow: "0 8px 32px rgba(99,102,241,0.4)",
+            boxShadow: "0 8px 32px rgba(29, 78, 216, 0.35)",
             animation: "pulse-init 1.5s ease-in-out infinite",
           }}>
             <Shield size={28} color="white" />
@@ -296,13 +296,13 @@ export default function App() {
           padding: "12px 16px",
           margin: "12px 12px 0",
           borderRadius: 10,
-          background: "#6366f108",
+          background: "var(--bg-subtle)",
           border: "1px solid var(--border-subtle)",
         }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <div style={{
               width: 32, height: 32, borderRadius: "50%",
-              background: "linear-gradient(135deg, #6366f1, #22d3ee)",
+              background: "linear-gradient(135deg, var(--indigo), var(--cyan))",
               display: "flex", alignItems: "center", justifyContent: "center",
               flexShrink: 0,
             }}>
@@ -419,6 +419,23 @@ export default function App() {
             Geo Intelligence
           </button>
 
+          <button
+            onClick={() => navigate({ name: "graph" })}
+            style={{
+              width: "100%", display: "flex", alignItems: "center", gap: "12px",
+              padding: "10px 12px", borderRadius: "8px", border: "none",
+              cursor: "pointer", fontSize: "14px",
+              fontWeight: isActive("graph") ? 600 : 400,
+              marginBottom: "4px",
+              background: isActive("graph") ? "rgba(99,102,241,0.12)" : "transparent",
+              color: isActive("graph") ? "var(--indigo-light)" : "var(--text-secondary)",
+              borderLeft: isActive("graph") ? "2px solid var(--indigo)" : "2px solid transparent",
+            }}
+          >
+            <Share2 size={18} />
+            Relationship Graph
+          </button>
+
           {/* Admin logs route */}
           {isAdmin && (
             <button
@@ -468,7 +485,7 @@ export default function App() {
                 width: 44, height: 24,
                 borderRadius: 20,
                 border: "1px solid var(--border-default)",
-                background: theme === "dark" ? "#6366f120" : "#e2e8f0",
+                background: theme === "dark" ? "rgba(37, 99, 235, 0.16)" : "#e2e8f0",
                 cursor: "pointer", padding: "2px",
                 display: "flex", alignItems: "center",
                 transition: "all 0.3s",
@@ -477,8 +494,8 @@ export default function App() {
               <div style={{
                 width: 18, height: 18, borderRadius: "50%",
                 background: theme === "dark"
-                  ? "linear-gradient(135deg, #6366f1, #22d3ee)"
-                  : "linear-gradient(135deg, #f59e0b, #f97316)",
+                  ? "linear-gradient(135deg, var(--indigo), var(--cyan))"
+                  : "linear-gradient(135deg, #f59e0b, #d97706)",
                 transform: theme === "dark" ? "translateX(0)" : "translateX(20px)",
                 transition: "transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55)",
                 display: "flex", alignItems: "center", justifyContent: "center",
@@ -552,7 +569,7 @@ export default function App() {
                 onClick={() => navigate({ name: "dashboard" })}
                 style={{
                   padding: "10px 24px", borderRadius: 10, border: "none",
-                  background: "linear-gradient(135deg, #6366f1, #22d3ee)", color: "white",
+                  background: "linear-gradient(135deg, var(--indigo), var(--cyan))", color: "white",
                   fontSize: 14, fontWeight: 700, cursor: "pointer"
                 }}
               >

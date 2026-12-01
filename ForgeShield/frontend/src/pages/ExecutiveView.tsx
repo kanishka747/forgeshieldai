@@ -159,20 +159,20 @@ export default function ExecutiveView() {
             <AreaChart data={trendData}>
               <defs>
                 <linearGradient id="gradCases" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#6366f1" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#2563eb" stopOpacity={0.3} />
+                  <stop offset="95%" stopColor="#2563eb" stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id="gradFlagged" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor="#ef4444" stopOpacity={0.3} />
                   <stop offset="95%" stopColor="#ef4444" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
               <XAxis dataKey="month" tick={{ fill: "#64748b", fontSize: 12 }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fill: "#64748b", fontSize: 12 }} axisLine={false} tickLine={false} />
               <Tooltip content={<CustomTooltip />} />
               <Legend wrapperStyle={{ fontSize: 12, color: "#94a3b8" }} />
-              <Area type="monotone" dataKey="cases" name="Total Cases" stroke="#6366f1" fill="url(#gradCases)" strokeWidth={2} />
+              <Area type="monotone" dataKey="cases" name="Total Cases" stroke="#2563eb" fill="url(#gradCases)" strokeWidth={2} />
               <Area type="monotone" dataKey="flagged" name="Flagged" stroke="#ef4444" fill="url(#gradFlagged)" strokeWidth={2} />
             </AreaChart>
           </ResponsiveContainer>

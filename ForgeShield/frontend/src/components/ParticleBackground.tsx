@@ -43,21 +43,21 @@ export default function ParticleBackground({ isDarkMode }: { isDarkMode: boolean
     // ------- THEME-DEPENDENT CONFIG -------
     const particleCount = isDarkMode ? 65 : 55;
 
-    // Dark Mode: Sapphire / Electric / Gold palette
+    // Dark Mode: Canara Royal Blue / Sovereign Teal / Gold palette
     const darkColors = [
       { fill: "#3B82F6", glow: "59,130,246" },    // blue-500
-      { fill: "#6366F1", glow: "99,102,241" },    // indigo-500
+      { fill: "#0EA5E9", glow: "14,165,233" },    // sky-500
       { fill: "#F59E0B", glow: "245,158,11" },    // amber-500
       { fill: "#14B8A6", glow: "20,184,166" },    // teal-500
     ];
 
-    // Light Mode: Soft professional blues and violets - VISIBLE but elegant
+    // Light Mode: Subtle institutional blue & teal tones
     const lightColors = [
+      { fill: "#2563EB", glow: "37,99,235" },     // blue-600
+      { fill: "#0D9488", glow: "13,148,136" },    // teal-600
       { fill: "#60A5FA", glow: "96,165,250" },    // blue-400
-      { fill: "#818CF8", glow: "129,140,248" },   // indigo-400
-      { fill: "#93C5FD", glow: "147,197,253" },   // blue-300
-      { fill: "#A78BFA", glow: "167,139,250" },   // violet-400
-      { fill: "#67E8F9", glow: "103,232,249" },   // cyan-300
+      { fill: "#D97706", glow: "217,119,6" },     // amber-600
+      { fill: "#38BDF8", glow: "56,189,248" },    // sky-400
     ];
 
     const colors = isDarkMode ? darkColors : lightColors;

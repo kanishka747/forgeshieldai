@@ -46,13 +46,13 @@ function OTPCell({ char, active }: { char: string; active: boolean }) {
     <div style={{
       width: 52, height: 60,
       borderRadius: 12,
-      border: `2px solid ${active ? "#6366f1" : char ? "#6366f140" : "var(--border-subtle)"}`,
-      background: char ? "#6366f110" : "var(--bg-card)",
+      border: `2px solid ${active ? "#2563eb" : char ? "#2563eb40" : "var(--border-subtle)"}`,
+      background: char ? "#2563eb10" : "var(--bg-card)",
       display: "flex", alignItems: "center", justifyContent: "center",
       fontSize: 24, fontWeight: 800,
       color: char ? "var(--text-primary)" : "var(--text-muted)",
       transition: "all 0.2s",
-      boxShadow: active ? "0 0 0 3px #6366f130" : "none",
+      boxShadow: active ? "0 0 0 3px #2563eb30" : "none",
     }}>
       {char || ""}
     </div>
@@ -69,7 +69,7 @@ function OTPTimer({ secondsLeft, total }: { secondsLeft: number; total: number }
         <circle cx={26} cy={26} r={r} fill="none" stroke="var(--border-subtle)" strokeWidth={3} />
         <circle
           cx={26} cy={26} r={r} fill="none"
-          stroke={secondsLeft < 10 ? "#ef4444" : "#6366f1"}
+          stroke={secondsLeft < 10 ? "#ef4444" : "#2563eb"}
           strokeWidth={3}
           strokeDasharray={`${dash} ${circ}`}
           strokeLinecap="round"
@@ -288,8 +288,8 @@ export default function LoginPage({ onAuthenticated, theme, onToggleTheme }: Log
       position: "relative",
       overflow: "hidden",
     }}>
-      <Orb cx="5%" cy="10%" size={500} color="#6366f1" delay={0} />
-      <Orb cx="65%" cy="65%" size={450} color="#22d3ee" delay={2} />
+      <Orb cx="5%" cy="10%" size={500} color="#2563eb" delay={0} />
+      <Orb cx="65%" cy="65%" size={450} color="#0d9488" delay={2} />
       <Orb cx="80%" cy="5%" size={350} color="#f59e0b" delay={4} />
 
       <div style={{
@@ -316,7 +316,7 @@ export default function LoginPage({ onAuthenticated, theme, onToggleTheme }: Log
         <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 44 }}>
           <div style={{
             width: 52, height: 52,
-            background: "linear-gradient(135deg, #6366f1, #22d3ee)",
+            background: "linear-gradient(135deg, #2563eb, #0d9488)",
             borderRadius: 14,
             display: "flex", alignItems: "center", justifyContent: "center",
             boxShadow: "0 8px 32px rgba(99,102,241,0.4)",
@@ -325,7 +325,7 @@ export default function LoginPage({ onAuthenticated, theme, onToggleTheme }: Log
           </div>
           <div>
             <div style={{ fontSize: 22, fontWeight: 900, letterSpacing: "-0.5px", color: "var(--text-primary)" }}>
-              ForgeShield <span style={{ color: "#6366f1" }}>AI</span>
+              ForgeShield <span style={{ color: "#2563eb" }}>AI</span>
             </div>
             <div style={{
               fontSize: 11, fontWeight: 700, letterSpacing: "0.10em",
@@ -346,7 +346,7 @@ export default function LoginPage({ onAuthenticated, theme, onToggleTheme }: Log
         }}>
           Secure Access<br />
           <span style={{
-            background: "linear-gradient(135deg, #6366f1, #22d3ee)",
+            background: "linear-gradient(135deg, #2563eb, #0d9488)",
             WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text",
           }}>
             Management
@@ -383,7 +383,7 @@ export default function LoginPage({ onAuthenticated, theme, onToggleTheme }: Log
           borderRadius: 14,
           maxWidth: 380,
         }}>
-          <div style={{ fontSize: 11, fontWeight: 700, color: "#818cf8", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 8 }}>
+          <div style={{ fontSize: 11, fontWeight: 700, color: "#3b82f6", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 8 }}>
             Roles & Credentials
           </div>
           {[
@@ -392,7 +392,7 @@ export default function LoginPage({ onAuthenticated, theme, onToggleTheme }: Log
             { r: "Auditor", e: "auditor@canarabank.in", p: "Auditor@Secure2026" },
           ].map(u => (
             <div key={u.r} style={{ fontSize: 12, marginBottom: 6, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-              <span style={{ fontSize: 10, fontWeight: 700, padding: "2px 6px", borderRadius: 4, background: "#6366f115", color: "#818cf8" }}>{u.r}</span>
+              <span style={{ fontSize: 10, fontWeight: 700, padding: "2px 6px", borderRadius: 4, background: "#2563eb15", color: "#3b82f6" }}>{u.r}</span>
               <code style={{ fontSize: 11, color: "var(--text-secondary)" }}>{u.e}</code>
               <code style={{ fontSize: 11, color: "var(--text-muted)", marginLeft: "auto" }}>{u.p}</code>
             </div>
@@ -422,7 +422,7 @@ export default function LoginPage({ onAuthenticated, theme, onToggleTheme }: Log
               width: 44, height: 24,
               borderRadius: 20,
               border: "1px solid var(--border-default)",
-              background: theme === "dark" ? "#6366f115" : "#f1f5f9",
+              background: theme === "dark" ? "#2563eb15" : "#f1f5f9",
               cursor: "pointer", padding: "2px",
               display: "flex", alignItems: "center",
               transition: "all 0.3s",
@@ -430,7 +430,7 @@ export default function LoginPage({ onAuthenticated, theme, onToggleTheme }: Log
           >
             <div style={{
               width: 18, height: 18, borderRadius: "50%",
-              background: theme === "dark" ? "linear-gradient(135deg, #6366f1, #22d3ee)" : "linear-gradient(135deg, #f59e0b, #f97316)",
+              background: theme === "dark" ? "linear-gradient(135deg, #2563eb, #0d9488)" : "linear-gradient(135deg, #f59e0b, #f97316)",
               transform: theme === "dark" ? "translateX(0)" : "translateX(20px)",
               transition: "transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55)",
               display: "flex", alignItems: "center", justifyContent: "center",
@@ -596,7 +596,7 @@ export default function LoginPage({ onAuthenticated, theme, onToggleTheme }: Log
                   disabled={isLocked || loading || !email || !password}
                   style={{
                     width: "100%", padding: "15px", borderRadius: 12, border: "none",
-                    background: isLocked ? "var(--bg-card)" : "linear-gradient(135deg, #6366f1, #22d3ee)",
+                    background: isLocked ? "var(--bg-card)" : "linear-gradient(135deg, #2563eb, #0d9488)",
                     color: isLocked ? "var(--text-muted)" : "white", fontSize: 15, fontWeight: 700,
                     cursor: isLocked || loading ? "not-allowed" : "pointer",
                     display: "flex", alignItems: "center", justifyContent: "center", gap: 10,
@@ -634,10 +634,10 @@ export default function LoginPage({ onAuthenticated, theme, onToggleTheme }: Log
                 border: "1px solid var(--border-default)", borderRadius: 16,
                 marginBottom: 24, position: "relative", overflow: "hidden",
               }}>
-                <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 3, background: "linear-gradient(90deg, #6366f1, #22d3ee)" }} />
+                <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 3, background: "linear-gradient(90deg, #2563eb, #0d9488)" }} />
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
                   <div>
-                    <div style={{ fontSize: 11, fontWeight: 700, color: "#6366f1", textTransform: "uppercase", letterSpacing: "0.08em" }}>
+                    <div style={{ fontSize: 11, fontWeight: 700, color: "#2563eb", textTransform: "uppercase", letterSpacing: "0.08em" }}>
                       Security Token
                     </div>
                     <div style={{ fontSize: 12, color: "var(--text-muted)" }}>Expires shortly</div>
@@ -658,7 +658,7 @@ export default function LoginPage({ onAuthenticated, theme, onToggleTheme }: Log
                 </div>
                 <div style={{
                   fontSize: 36, fontWeight: 900, letterSpacing: "0.3em",
-                  background: "linear-gradient(135deg, #6366f1, #22d3ee)",
+                  background: "linear-gradient(135deg, #2563eb, #0d9488)",
                   WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text",
                   textAlign: "center", padding: "4px 0",
                 }}>
@@ -701,7 +701,7 @@ export default function LoginPage({ onAuthenticated, theme, onToggleTheme }: Log
                     disabled={loading || otpCode.length !== 6}
                     style={{
                       flex: 1, padding: "14px", borderRadius: 12, border: "none",
-                      background: otpCode.length === 6 ? "linear-gradient(135deg, #6366f1, #22d3ee)" : "var(--bg-card)",
+                      background: otpCode.length === 6 ? "linear-gradient(135deg, #2563eb, #0d9488)" : "var(--bg-card)",
                       color: otpCode.length === 6 ? "white" : "var(--text-muted)", fontSize: 15, fontWeight: 700,
                       cursor: otpCode.length !== 6 ? "not-allowed" : "pointer",
                       display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
@@ -769,7 +769,7 @@ export default function LoginPage({ onAuthenticated, theme, onToggleTheme }: Log
                       disabled={!recoveryEmail}
                       style={{
                         flex: 1, padding: "14px", borderRadius: 12, border: "none",
-                        background: recoveryEmail ? "linear-gradient(135deg, #6366f1, #22d3ee)" : "var(--bg-card)",
+                        background: recoveryEmail ? "linear-gradient(135deg, #2563eb, #0d9488)" : "var(--bg-card)",
                         color: recoveryEmail ? "white" : "var(--text-muted)", fontSize: 15, fontWeight: 700,
                         cursor: !recoveryEmail ? "not-allowed" : "pointer",
                         display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
@@ -864,7 +864,7 @@ export default function LoginPage({ onAuthenticated, theme, onToggleTheme }: Log
                       disabled={loading || !securityAnswer || !newPassword || !confirmPassword}
                       style={{
                         flex: 1, padding: "14px", borderRadius: 12, border: "none",
-                        background: (securityAnswer && newPassword && confirmPassword) ? "linear-gradient(135deg, #6366f1, #22d3ee)" : "var(--bg-card)",
+                        background: (securityAnswer && newPassword && confirmPassword) ? "linear-gradient(135deg, #2563eb, #0d9488)" : "var(--bg-card)",
                         color: (securityAnswer && newPassword && confirmPassword) ? "white" : "var(--text-muted)", fontSize: 15, fontWeight: 700,
                         cursor: (!securityAnswer || !newPassword || !confirmPassword) ? "not-allowed" : "pointer",
                         display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
