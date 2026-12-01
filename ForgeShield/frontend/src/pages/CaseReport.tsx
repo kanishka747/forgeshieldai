@@ -566,16 +566,29 @@ export default function CaseReport({ caseId, onBack }: Props) {
                     {analysis.trust_score_audit.deductions && analysis.trust_score_audit.deductions.length > 0 ? (
                       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                         <div style={{ fontSize: 11, fontWeight: 700, color: "var(--text-muted)" }}>ITEMIZED SCORE DEDUCTIONS:</div>
-                        {analysis.trust_score_audit.deductions.map((d: any, idx: number) => (
-                          <div key={idx} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 12px", background: "rgba(239, 68, 68, 0.06)", border: "1px solid rgba(239, 68, 68, 0.2)", borderRadius: 6, fontSize: 12 }}>
-                            <span style={{ color: "var(--text-primary)", fontWeight: 600 }}>
-                              <strong style={{ color: "var(--reject)", marginRight: 8 }}>[{d.category}]</strong> {d.reason}
-                            </span>
-                            <span style={{ fontWeight: 800, color: "var(--reject)", fontFamily: "monospace" }}>
-                              −{d.penalty.toFixed(1)} pts
-                            </span>
-                          </div>
-                        ))}
+                        {analysis.trust_score_audit.deductions.map((d: any, idx: number) => {
+                          const isLayer7 = ["EDITOR_ATTRIBUTION", "GENERATOR_PDF", "LLM_CONTENT", "SYNTHETIC_IMAGE", "FONT_GLYPH"].includes(d.category);
+                          return (
+                            <div key={idx} style={{
+                              display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 12px",
+                              background: isLayer7 ? "rgba(245, 158, 11, 0.08)" : "rgba(239, 68, 68, 0.06)",
+                              border: `1px solid ${isLayer7 ? "rgba(245, 158, 11, 0.3)" : "rgba(239, 68, 68, 0.2)"}`,
+                              borderRadius: 6, fontSize: 12
+                            }}>
+                              <span style={{ color: "var(--text-primary)", fontWeight: 600 }}>
+                                {isLayer7 && (
+                                  <span style={{ fontSize: 10, fontWeight: 800, color: "var(--hold)", marginRight: 6, padding: "1px 5px", borderRadius: 4, background: "rgba(245, 158, 11, 0.16)" }}>
+                                    LAYER 7
+                                  </span>
+                                )}
+                                <strong style={{ color: isLayer7 ? "var(--hold)" : "var(--reject)", marginRight: 8 }}>[{d.category}]</strong> {d.reason}
+                              </span>
+                              <span style={{ fontWeight: 800, color: "var(--reject)", fontFamily: "monospace" }}>
+                                −{d.penalty.toFixed(1)} pts
+                              </span>
+                            </div>
+                          );
+                        })}
                       </div>
                     ) : (
                       <div style={{ fontSize: 12, color: "var(--approve)", fontWeight: 600, padding: 8, background: "rgba(16, 185, 129, 0.05)", borderRadius: 6 }}>
@@ -797,7 +810,7 @@ export default function CaseReport({ caseId, onBack }: Props) {
           </div>
 
           {/* Floating AI chat assistant bubble */}
-          <AIChat seed={seedVal} />
+          <AIChat seed={seedVal} attributionSummary={analysis?.attribution_summary} />
         </>
       )}
     </div>

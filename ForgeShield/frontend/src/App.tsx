@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import {
   LayoutDashboard, Plus, BarChart3,
   Shield, MapPin, Sun, Moon, LogOut, User,
-  ShieldAlert, AlertTriangle, Clock, RefreshCw, Lock, Share2
+  ShieldAlert, AlertTriangle, Clock, RefreshCw, Lock, Share2, ScanSearch
 } from "lucide-react";
 import "./index.css";
 
@@ -15,6 +15,7 @@ import LoginPage from "./pages/LoginPage.tsx";
 import LandingPage from "./pages/LandingPage.tsx";
 import Dashboard from "./pages/Dashboard.tsx";
 import NewCase from "./pages/NewCase.tsx";
+import QuickDocScan from "./pages/QuickDocScan.tsx";
 import CaseReport from "./pages/CaseReport.tsx";
 import GraphView from "./pages/GraphView.tsx";
 import ExecutiveView from "./pages/ExecutiveView.tsx";
@@ -26,6 +27,7 @@ type AppPage =
   | { name: "login" }
   | { name: "dashboard" }
   | { name: "new-case" }
+  | { name: "quick-scan" }
   | { name: "case-report"; caseId: string }
   | { name: "graph" }
   | { name: "executive" }
@@ -386,6 +388,23 @@ export default function App() {
           </button>
 
           <button
+            onClick={() => navigate({ name: "quick-scan" })}
+            style={{
+              width: "100%", display: "flex", alignItems: "center", gap: "12px",
+              padding: "10px 12px", borderRadius: "8px", border: "none",
+              cursor: "pointer", fontSize: "14px",
+              fontWeight: isActive("quick-scan") ? 600 : 400,
+              marginBottom: "4px",
+              background: isActive("quick-scan") ? "rgba(99,102,241,0.12)" : "transparent",
+              color: isActive("quick-scan") ? "var(--indigo-light)" : "var(--text-secondary)",
+              borderLeft: isActive("quick-scan") ? "2px solid var(--indigo)" : "2px solid transparent",
+            }}
+          >
+            <ScanSearch size={18} />
+            Quick Doc Scanner
+          </button>
+
+          <button
             onClick={() => navigate({ name: "executive" })}
             style={{
               width: "100%", display: "flex", alignItems: "center", gap: "12px",
@@ -585,6 +604,7 @@ export default function App() {
             {page.name === "new-case" && (
               <NewCase onCaseCreated={(id) => navigate({ name: "case-report", caseId: id })} />
             )}
+            {page.name === "quick-scan" && <QuickDocScan />}
             {page.name === "case-report" && (
               <CaseReport caseId={page.caseId} onBack={() => navigate({ name: "dashboard" })} />
             )}

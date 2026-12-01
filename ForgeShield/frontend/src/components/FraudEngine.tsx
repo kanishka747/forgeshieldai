@@ -267,7 +267,9 @@ export default function FraudEngine({ seed, applicantType = "corporate", verdict
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10 }}>
                     <div>
                       <span style={{ fontSize: 10.5, fontWeight: 800, color: "var(--reject)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-                        VIOLATION: {viol.finding_type.replace(/_/g, " ")}
+                        {["EDITOR_SOFTWARE_DETECTED", "LLM_GENERATED_CONTENT", "SYNTHETIC_IMAGE", "FONT_GLYPH_TAMPER"].includes(viol.finding_type)
+                          ? `LAYER 7 ATTRIBUTION VIOLATION: ${viol.finding_type.replace(/_/g, " ")}`
+                          : `VIOLATION: ${viol.finding_type.replace(/_/g, " ")}`}
                       </span>
                       <h4 style={{ fontSize: 14, fontWeight: 800, color: "white", margin: "2px 0 0 0" }}>
                         {viol.regulation}

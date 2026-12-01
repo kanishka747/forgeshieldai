@@ -86,6 +86,243 @@ export interface EditSourceAttribution {
   summary: string;
 }
 
+export interface Layer7Tool {
+  tool: string;
+  version?: string | null;
+  category: string;
+  confidence: number;
+  evidence: string[];
+}
+
+export interface FontGlyphAnomaly {
+  type: string;
+  page: number;
+  text: string;
+  detail: string;
+  confidence: number;
+  method: string;
+  label: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  x_rel: number;
+  y_rel: number;
+  w_rel: number;
+  h_rel: number;
+}
+
+export interface Layer7Attribution {
+  likely_tools: Layer7Tool[];
+  llm_content_probability: number;
+  synthetic_image_probability: number;
+  context_flag: string;
+  penalties?: {
+    editor_attribution_penalty: number;
+    generator_pdf_penalty: number;
+    llm_content_penalty: number;
+    synthetic_image_penalty: number;
+    font_glyph_penalty: number;
+  };
+  font_glyph_anomalies?: FontGlyphAnomaly[];
+  llm_stylometry?: {
+    skipped: boolean;
+    word_count: number;
+    llm_content_probability: number;
+    signals: string[];
+    reason?: string;
+  };
+  synthetic_image_details?: {
+    synthetic_image_probability: number;
+    generator_detected?: string | null;
+    signals: string[];
+  };
+}
+
+export interface AttributionSummary {
+  likely_tools: Layer7Tool[];
+  max_llm_content_probability: number;
+  max_synthetic_image_probability: number;
+  context_flags: string[];
+  total_font_glyph_anomalies: number;
+  documents?: Array<{
+    filename: string;
+    doc_type: string;
+    attribution: Layer7Attribution;
+  }>;
+}
+
+export interface DigitalContentOriginReportData {
+  file_name: string;
+  advisory_only: boolean;
+  modification_analysis: {
+    status: string;
+    suspected_tool: string;
+    metadata_creator?: string | null;
+    metadata_producer?: string | null;
+    creation_timestamp?: string | null;
+    modification_timestamp?: string | null;
+    attribution_confidence: string;
+    structural_change_evidence: string[];
+    pixel_manipulation_evidence: string[];
+    evidence: string[];
+    limitations: string[];
+  };
+  ai_origin_analysis: {
+    status: string;
+    assessment: string;
+    provider?: string | null;
+    model?: string | null;
+    provenance_verified: boolean;
+    confidence: string;
+    detection_tier: string;
+    synthid_status: string;
+    evidence: string[];
+    limitations: string[];
+  };
+  text_analysis: {
+    status: string;
+    text_ai_assessment: string;
+    confidence?: number | null;
+    detector_name: string;
+    text_length: number;
+    evidence: string[];
+    limitations: string[];
+  };
+  provenance: {
+    c2pa_present: boolean;
+    validation_status: string;
+    trust_status: string;
+    signer_or_issuer?: string | null;
+    recorded_actions: Array<Record<string, unknown>>;
+    ai_generation_action: boolean;
+    model_information_if_present?: string | null;
+    generated_timestamp_if_present?: string | null;
+    ingredients: string[];
+    evidence: string[];
+    limitations: string[];
+  };
+  external_verification: {
+    enabled: boolean;
+    checked: boolean;
+    provider: string;
+    status: string;
+    c2pa_outcome?: string | null;
+    validation_state?: string | null;
+    issuer?: string | null;
+    model?: string | null;
+    generated_timestamp?: string | null;
+    synthid_outcome?: string | null;
+    note: string;
+    error?: string | null;
+  };
+  limitations: string[];
+}
+
+export interface ImageForensicsReport {
+  file_name: string;
+  simulated_demo: boolean;
+  demo_banner?: string | null;
+  editing_analysis: {
+    editing_status: string;
+    editing_detected: string;
+    editing_application: string;
+    suspected_encoder?: string;
+    editing_date: string;
+    editing_date_source: string;
+    creation_date: string;
+    creation_date_source: string;
+    evidence: string[];
+    limitations: string[];
+    modification_evidence?: {
+      ela_tamper_score?: number | null;
+      opencv_tamper_detected?: boolean | null;
+      double_jpeg_status?: string;
+      possible_double_compression?: boolean;
+      cfa_status?: string;
+      resampling_detected?: boolean;
+      cropping_indicator?: boolean;
+      screenshot_likely?: boolean;
+    };
+    jpeg_encoder_fingerprint?: {
+      is_jpeg?: boolean;
+      status?: string;
+      chroma_subsampling?: string;
+      progressive?: boolean | null;
+      dqt_table_count?: number;
+      estimated_ijg_quality?: number | null;
+      possible_encoder_families?: Array<{
+        family: string;
+        confidence: string;
+        basis?: string;
+      }>;
+    };
+    double_jpeg_analysis?: {
+      applicable?: boolean;
+      status?: string;
+      possible_double_compression?: boolean;
+      confidence?: string;
+      supporting_evidence?: string[];
+    };
+    cfa_processing_analysis?: {
+      supporting_only?: boolean;
+      cfa_status?: string;
+      cfa_checkerboard_ratio?: number;
+      resampling_detected?: boolean;
+      cropping_indicator?: boolean;
+      screenshot_likely?: boolean;
+      indicators?: string[];
+    };
+  };
+  ai_analysis: {
+    ai_generated: string;
+    ai_status: string;
+    confidence?: string;
+    classifier_probability?: number | null;
+    onnx_classifier?: {
+      available?: boolean;
+      status?: string;
+      model_name?: string;
+      ai_probability?: number | null;
+      confidence?: string;
+    };
+    detection_method: string;
+    evidence: string[];
+    limitations: string[];
+  };
+  provenance?: {
+    c2pa_present: boolean;
+    c2pa_validation_status: string;
+    c2pa_trust_status: string;
+    c2pa_ai_asserted: boolean;
+    synthid?: {
+      status: string;
+      detail: string;
+      independent_from_onnx?: boolean;
+    };
+    synthid_status: string;
+    external_verification_status: string;
+    onnx_model_status: string;
+  };
+  final_report?: {
+    verified_provenance: Record<string, unknown>;
+    ai_classifier_assessment: Record<string, unknown>;
+    editing_evidence: Record<string, unknown>;
+    suspected_encoder: string;
+    suspected_editing_application: string;
+    available_timestamps: Record<string, string>;
+    unknown_or_inconclusive_findings: string[];
+  };
+  service_status: {
+    local_detection: string;
+    external_verification: string;
+    demo_mode: string;
+    onnx_classifier?: string;
+    c2pa_verification?: string;
+    synthid_verification?: string;
+  };
+}
+
 export interface DocumentReport {
   filename: string;
   type: string;
@@ -104,6 +341,9 @@ export interface DocumentReport {
   };
   tamper_result?: TamperResult;
   edit_source_attribution?: EditSourceAttribution;
+  attribution?: Layer7Attribution;
+  digital_origin_report?: DigitalContentOriginReportData | null;
+  image_forensics?: ImageForensicsReport | null;
   extracted_fields: Record<string, any>;
 }
 
@@ -249,6 +489,19 @@ export interface AnalysisResult {
     doc_type: string;
     attribution: EditSourceAttribution;
   }>;
+  attribution_summary?: AttributionSummary;
+  digital_origin_summary?: {
+    case_id: string;
+    advisory_only: boolean;
+    modified_files_count: number;
+    verified_c2pa_count: number;
+    ai_origin_flagged_count: number;
+    documents: Array<{
+      filename: string;
+      doc_type: string;
+      origin_report: DigitalContentOriginReportData;
+    }>;
+  };
   document_reports: DocumentReport[];
   graph_data: any;
   consistency_matrix?: any[];
@@ -273,6 +526,34 @@ export const casesApi = {
   stats: () => api.get("/cases/stats/summary").then((r) => r.data),
 };
 
+export interface QuickScanDocumentResult {
+  filename: string;
+  type: string;
+  status: "AUTHENTIC" | "SUSPICIOUS" | "TAMPERED";
+  authenticity_score: number;
+  is_digital_pdf: boolean;
+  ela_result?: DocumentReport["ela_result"];
+  pdf_forensics?: DocumentReport["pdf_forensics"];
+  tamper_result?: TamperResult;
+  attribution?: Layer7Attribution;
+  digital_origin_report?: DigitalContentOriginReportData | null;
+  image_forensics?: ImageForensicsReport | null;
+  findings: Array<{
+    type: string;
+    severity: string;
+    source?: string;
+    detail: string;
+  }>;
+  extracted_fields: Record<string, any>;
+}
+
+export interface QuickScanResponse {
+  scan_id: string;
+  scanned_at: string;
+  document_count: number;
+  documents: QuickScanDocumentResult[];
+}
+
 export const forensicsApi = {
   analyze: (caseId: string, files: File[], docTypes: string[]) => {
     const form = new FormData();
@@ -284,6 +565,22 @@ export const forensicsApi = {
       })
       .then((r) => r.data);
   },
+  scanDocument: (files: File[], docTypes: string[] = []) => {
+    const form = new FormData();
+    files.forEach((f) => form.append("files", f));
+    form.append("doc_types", docTypes.join(","));
+    return api
+      .post<QuickScanResponse>("/forensics/scan-document", form, {
+        headers: { "Content-Type": "multipart/form-data" },
+      })
+      .then((r) => r.data);
+  },
+  attribution: (caseId: string): Promise<{ case_id: string; attribution_summary: AttributionSummary; documents: Array<{ filename: string; doc_type: string; attribution: Layer7Attribution }> }> =>
+    api.get(`/forensics/attribution/${caseId}`).then((r) => r.data),
+  originReport: (caseId: string) =>
+    api.get(`/forensics/${caseId}/origin-report`).then((r) => r.data),
+  imageForensicsDemo: (): Promise<ImageForensicsReport> =>
+    api.get("/forensics/image-forensics-demo").then((r) => r.data),
   ollamaStatus: () => api.get("/forensics/ollama-status").then((r) => r.data),
 };
 

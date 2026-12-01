@@ -1,19 +1,26 @@
 import { useState } from "react";
-import { Eye, Layers, ShieldAlert, ZoomIn } from "lucide-react";
-import type { DocumentReport } from "../api/client";
+import { Eye, Layers, ShieldAlert, ZoomIn, Type } from "lucide-react";
+import type { DocumentReport, FontGlyphAnomaly } from "../api/client";
 
 interface Props {
   docReport: DocumentReport;
+  fontGlyphAnomalies?: FontGlyphAnomaly[];
 }
 
-export default function ForensicOverlay({ docReport }: Props) {
-  const [viewMode, setViewMode] = useState<"annotated" | "heatmap" | "split">("annotated");
-  const [selectedRegionIndex, setSelectedRegionIndex] = useState<number | null>(null);
-
+export default function ForensicOverlay({ docReport, fontGlyphAnomalies }: Props) {
   const tamperResult = docReport.tamper_result;
   const elaResult = docReport.ela_result;
   const regions = tamperResult?.region_annotations || [];
   const detectors = tamperResult?.detector_results || {};
+  const glyphAnomalies = fontGlyphAnomalies || docReport.attribution?.font_glyph_anomalies || [];
+
+  const [viewMode, setViewMode] = useState<"annotated" | "heatmap" | "split" | "font_glyph">(() => {
+    if (tamperResult?.tamper_visualization) return "annotated";
+    if (glyphAnomalies.length > 0) return "font_glyph";
+    if (elaResult?.heatmap_b64) return "heatmap";
+    return "annotated";
+  });
+  const [selectedRegionIndex, setSelectedRegionIndex] = useState<number | null>(null);
 
   const isTampered = tamperResult?.tampered || (docReport.authenticity_score < 75);
 
@@ -21,7 +28,7 @@ export default function ForensicOverlay({ docReport }: Props) {
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       {/* View Mode Controls */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
-        <div style={{ display: "flex", gap: 6 }}>
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
           <button
             onClick={() => setViewMode("annotated")}
             style={{
@@ -61,6 +68,18 @@ export default function ForensicOverlay({ docReport }: Props) {
               <ZoomIn size={14} /> Dual Side-by-Side
             </button>
           )}
+
+          <button
+            onClick={() => setViewMode("font_glyph")}
+            style={{
+              padding: "6px 14px", borderRadius: 6, fontSize: 12, fontWeight: 600,
+              background: viewMode === "font_glyph" ? "var(--indigo)" : "rgba(255,255,255,0.04)",
+              color: viewMode === "font_glyph" ? "white" : "var(--text-secondary)",
+              border: "1px solid var(--border-subtle)", cursor: "pointer", display: "flex", alignItems: "center", gap: 6
+            }}
+          >
+            <Type size={14} /> Font/Glyph Anomalies ({glyphAnomalies.length})
+          </button>
         </div>
 
         <div style={{ fontSize: 12, fontWeight: 600, color: isTampered ? "var(--reject)" : "var(--approve)" }}>
@@ -107,6 +126,90 @@ export default function ForensicOverlay({ docReport }: Props) {
               alt="ELA Heatmap"
               style={{ maxWidth: "100%", height: "auto", borderRadius: 6, border: "1px solid rgba(255,255,255,0.1)" }}
             />
+          </div>
+        )}
+
+        {/* Font / Glyph Anomalies Overlay View */}
+        {viewMode === "font_glyph" && (
+          <div style={{
+            position: "relative", background: "#0D1117", borderRadius: 8, overflow: "hidden",
+            border: "1px solid var(--border-subtle)", padding: 14
+          }}>
+            <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 10, fontWeight: 600, textAlign: "center" }}>
+              LAYER 7: PDF FONT SUBSET, BASELINE & INVISIBLE TEXT ANOMALY OVERLAY
+            </div>
+
+            {glyphAnomalies.length === 0 ? (
+              <div style={{ padding: 36, textAlign: "center", color: "var(--approve)", fontSize: 13, fontWeight: 600 }}>
+                ✓ No mismatched font subsets, baseline shifts, or invisible text layers detected in this document.
+              </div>
+            ) : (
+              <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+                <div style={{
+                  position: "relative",
+                  width: "100%",
+                  maxWidth: 460,
+                  aspectRatio: "1 / 1.414",
+                  margin: "0 auto",
+                  background: "rgba(255,255,255,0.03)",
+                  border: "1px dashed rgba(148,163,184,0.35)",
+                  borderRadius: 6,
+                  overflow: "hidden",
+                }}>
+                  {glyphAnomalies.map((anom, idx) => (
+                    <div
+                      key={idx}
+                      title={`${anom.label}: ${anom.text}`}
+                      style={{
+                        position: "absolute",
+                        left: `${Math.min(Math.max((anom.x_rel || 0) * 100, 1), 92)}%`,
+                        top: `${Math.min(Math.max((anom.y_rel || 0) * 100, 1), 94)}%`,
+                        width: `${Math.max((anom.w_rel || 0.08) * 100, 6)}%`,
+                        height: `${Math.max((anom.h_rel || 0.025) * 100, 2.5)}%`,
+                        border: "2px solid #f59e0b",
+                        background: "rgba(245, 158, 11, 0.22)",
+                        borderRadius: 3,
+                        pointerEvents: "auto",
+                      }}
+                    >
+                      <span style={{
+                        position: "absolute",
+                        top: -16,
+                        left: 0,
+                        fontSize: 9,
+                        fontWeight: 800,
+                        background: "#f59e0b",
+                        color: "#0b1120",
+                        padding: "0 4px",
+                        borderRadius: 2,
+                        whiteSpace: "nowrap",
+                      }}>
+                        P{anom.page} #{idx + 1}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 8 }}>
+                  {glyphAnomalies.map((anom, idx) => (
+                    <div key={idx} style={{ padding: 10, borderRadius: 6, background: "rgba(245, 158, 11, 0.08)", border: "1px solid rgba(245, 158, 11, 0.3)", textAlign: "left" }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, fontWeight: 700, color: "#fbbf24" }}>
+                        <span>#{idx + 1} {anom.label} (Page {anom.page})</span>
+                        <span>{Math.round((anom.confidence || 0) * 100)}%</span>
+                      </div>
+                      {anom.text && (
+                        <div style={{ fontSize: 11, color: "#f8fafc", fontFamily: "monospace", marginTop: 4 }}>
+                          "{anom.text}"
+                        </div>
+                      )}
+                      <div style={{ fontSize: 10.5, color: "#cbd5e1", marginTop: 4, lineHeight: 1.35 }}>
+                        {anom.detail}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>

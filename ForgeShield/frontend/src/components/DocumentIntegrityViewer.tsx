@@ -2,8 +2,11 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FileText, CheckCircle, AlertTriangle, Shield, Sparkles, ChevronDown, ChevronUp, ShieldAlert, Eye } from "lucide-react";
 import { generateAnomalies } from "../api/mockData";
-import type { DocumentReport } from "../api/client";
+import type { DocumentReport, Layer7Attribution, DigitalContentOriginReportData, ImageForensicsReport } from "../api/client";
 import ForensicOverlay from "./ForensicOverlay";
+import EditorAttributionPanel from "./EditorAttributionPanel";
+import DigitalContentOriginReport from "./DigitalContentOriginReport";
+import DigitalImageForensicsPanel from "./DigitalImageForensicsPanel";
 
 interface DocumentItem {
   id: string;
@@ -18,6 +21,9 @@ interface DocumentItem {
   entropy_result?: any[];
   dna_result?: any;
   edit_source_attribution?: any;
+  attribution?: Layer7Attribution;
+  digital_origin_report?: DigitalContentOriginReportData | null;
+  image_forensics?: ImageForensicsReport | null;
   hasIdMismatch?: boolean;
 }
 
@@ -295,6 +301,9 @@ export default function DocumentIntegrityViewer({
         entropy_result: (doc as any).entropy_result,
         dna_result: (doc as any).dna_result,
         edit_source_attribution: (doc as any).edit_source_attribution,
+        attribution: (doc as any).attribution,
+        digital_origin_report: (doc as any).digital_origin_report,
+        image_forensics: (doc as any).image_forensics,
         hasIdMismatch,
       };
     });
@@ -1008,7 +1017,7 @@ export default function DocumentIntegrityViewer({
             <div style={{ marginTop: 14 }}>
               {(() => {
                 const docRep = documentReports.find(r => r.filename === activeDoc.name) || documentReports[0];
-                return <ForensicOverlay docReport={docRep} />;
+                return <ForensicOverlay docReport={docRep} fontGlyphAnomalies={activeDoc.attribution?.font_glyph_anomalies} />;
               })()}
             </div>
           )}
@@ -1258,6 +1267,15 @@ export default function DocumentIntegrityViewer({
           </div>
         )}
       </div>
+
+      {/* Layer 7: Editor & Generator Attribution Panel */}
+      <EditorAttributionPanel attribution={activeDoc.attribution} filename={activeDoc.name} />
+
+      {/* Advisory Digital Content Origin Report */}
+      <DigitalContentOriginReport report={activeDoc.digital_origin_report ?? undefined} filename={activeDoc.name} />
+
+      {/* Digital Image Forensics Panel (Image Editing & Non-Branded AI Detection) */}
+      <DigitalImageForensicsPanel imageForensics={activeDoc.image_forensics} filename={activeDoc.name} />
 
       {/* Expandable Anomaly Scan Checklist Section */}
       <div className="card" style={{ padding: 16 }}>

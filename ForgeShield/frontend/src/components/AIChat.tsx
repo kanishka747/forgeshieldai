@@ -2,12 +2,14 @@ import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { MessageSquare, X, Send, Sparkles } from "lucide-react";
 import { getAIResponse, SUGGESTED_QUESTIONS, generateFinalDecision, type ChatMessage } from "../api/mockData";
+import type { AttributionSummary } from "../api/client";
 
 interface Props {
   seed: number;
+  attributionSummary?: AttributionSummary;
 }
 
-export default function AIChat({ seed }: Props) {
+export default function AIChat({ seed, attributionSummary }: Props) {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
@@ -52,7 +54,24 @@ Ask me any question about the risk indicators, GST discrepancies, or default pro
 
     // Simulate AI thinking and typing response
     setTimeout(() => {
-      const responseText = getAIResponse(text, decision);
+      const lower = text.toLowerCase();
+      let responseText = getAIResponse(text, decision);
+      if (
+        attributionSummary &&
+        /(editor|adobe|acrobat|photoshop|canva|llm|chatgpt|gemini|synthetic|attribution|layer\s*7|glyph|generator)/i.test(lower)
+      ) {
+        const toolsStr =
+          attributionSummary.likely_tools && attributionSummary.likely_tools.length > 0
+            ? attributionSummary.likely_tools
+                .map((t) => `${t.tool}${t.version ? ` v${t.version}` : ""} (${Math.round(t.confidence * 100)}%)`)
+                .join(", ")
+            : "None fingerprinted";
+        const flagsStr =
+          attributionSummary.context_flags && attributionSummary.context_flags.length > 0
+            ? attributionSummary.context_flags.join(", ")
+            : "NO_ATTRIBUTION_ANOMALIES";
+        responseText = `Layer 7 Editor & Generator Attribution Summary (Probabilistic Indicators Only):\n• Detected Tools/Generators: ${toolsStr}\n• Max LLM-Content Probability: ${Math.round((attributionSummary.max_llm_content_probability || 0) * 100)}%\n• Max Synthetic Image Probability: ${Math.round((attributionSummary.max_synthetic_image_probability || 0) * 100)}%\n• Font/Glyph Anomalies: ${attributionSummary.total_font_glyph_anomalies || 0}\n• Context Assessment: ${flagsStr}\n\nNote: These signals are probabilistic and do not alter verdicts alone. Please verify flagged records directly with the issuing institution.`;
+      }
       const assistantMsg: ChatMessage = {
         id: `a-${Date.now()}`,
         role: "assistant",
@@ -150,7 +169,7 @@ Ask me any question about the risk indicators, GST discrepancies, or default pro
               borderTop: "1px solid var(--border-subtle)",
               background: "rgba(0,0,0,0.05)"
             }}>
-              {SUGGESTED_QUESTIONS.map((q) => (
+              {[...SUGGESTED_QUESTIONS, ...(attributionSummary ? ["Any editor or AI attribution flags?"] : [])].map((q) => (
                 <button
                   key={q}
                   onClick={() => handleSendMessage(q)}
