@@ -203,42 +203,71 @@ async def _run_full_analysis(
         doc_ocr_conf = ocr_res.get("ocr_confidence", 75.0)
         ocr_fields["ocr_confidence"] = doc_ocr_conf
 
+        # Enrich with document-type-specific structured handlers
+        if doc_report["type"] == "salary_slip":
+            from document_handlers.salary_slip import extract_salary_fields
+            sal_fields = extract_salary_fields(ocr_fields)
+            for k, v in sal_fields.items():
+                if v is not None:
+                    ocr_fields[k] = v
+            if sal_fields.get("monthly_income"):
+                ocr_fields["income"] = sal_fields["monthly_income"]
+        elif doc_report["type"] == "bank_statement":
+            from document_handlers.bank_statement import extract_bank_statement_fields
+            bank_fields = extract_bank_statement_fields(ocr_fields)
+            for k, v in bank_fields.items():
+                if v is not None and v != [] and v != 0:
+                    ocr_fields[k] = v
+            ocr_fields.pop("income", None)
+        elif doc_report["type"] == "land_record":
+            from document_handlers.land_record import extract_land_record_fields
+            land_fields = extract_land_record_fields(ocr_fields)
+            for k, v in land_fields.items():
+                if v is not None and k != "owner":
+                    ocr_fields[k] = v
+            ocr_fields.pop("income", None)
+
         doc_report["extracted_fields"] = ocr_fields
         doc_report["raw_text_preview"] = raw_text[:500]
         doc_report["word_boxes"] = ocr_res.get("word_boxes", [])
+        doc_report["insertion_anomalies"] = ocr_res.get("insertion_anomalies", [])
         doc_report["rendered_image_path"] = ocr_res.get("rendered_image_path")
+        doc_report["is_digital_pdf"] = bool(ocr_res.get("is_digital_pdf", False))
 
-        # ── Run Benford's Law Check ──
-        benford_res = run_benfords_analysis(raw_text)
-        doc_report["benford_result"] = benford_res
-        if benford_res and benford_res["triggered"]:
-            all_findings.append({
-                "check_type": "BENFORDS_LAW_ANOMALY",
-                "severity": benford_res["severity"],
-                "confidence": benford_res["confidence"],
-                "detail": benford_res["description"],
-                "document": original_name,
-            })
-            if benford_res["severity"] == "HIGH":
-                total_benford_penalty += 25.0
-            elif benford_res["severity"] == "MEDIUM":
-                total_benford_penalty += 15.0
+        # ── Run Benford's Law & Numeric Entropy Checks (financial docs only) ──
+        financial_doc_types = {"salary_slip", "bank_statement", "itr", "financial_statement", "gst"}
+        if doc_report["type"] in financial_doc_types:
+            benford_res = run_benfords_analysis(raw_text)
+            doc_report["benford_result"] = benford_res
+            if benford_res and benford_res["triggered"]:
+                all_findings.append({
+                    "type": "BENFORDS_LAW_ANOMALY",
+                    "check_type": "BENFORDS_LAW_ANOMALY",
+                    "severity": benford_res["severity"],
+                    "confidence": benford_res["confidence"],
+                    "detail": benford_res["description"],
+                    "document": original_name,
+                })
+                if benford_res["severity"] == "HIGH":
+                    total_benford_penalty += 25.0
+                elif benford_res["severity"] == "MEDIUM":
+                    total_benford_penalty += 15.0
 
-        # ── Run Numeric Entropy Check ──
-        entropy_res = check_numeric_entropy(raw_text)
-        doc_report["entropy_result"] = entropy_res
-        for signal in entropy_res:
-            all_findings.append({
-                "check_type": signal["type"],
-                "severity": signal["severity"],
-                "confidence": signal["confidence"],
-                "detail": signal["description"],
-                "document": original_name,
-            })
-            if signal["severity"] == "HIGH":
-                total_entropy_penalty += 20.0
-            elif signal["severity"] == "MEDIUM":
-                total_entropy_penalty += 10.0
+            entropy_res = check_numeric_entropy(raw_text, doc_type=doc_report["type"])
+            doc_report["entropy_result"] = entropy_res
+            for signal in entropy_res:
+                all_findings.append({
+                    "type": signal["type"],
+                    "check_type": signal["type"],
+                    "severity": signal["severity"],
+                    "confidence": signal["confidence"],
+                    "detail": signal["description"],
+                    "document": original_name,
+                })
+                if signal["severity"] == "HIGH":
+                    total_entropy_penalty += 20.0
+                elif signal["severity"] == "MEDIUM":
+                    total_entropy_penalty += 10.0
 
         # ── Run Fraud DNA Fingerprinting ──
         ela_val = doc_report["ela_result"].get("tamper_score", 0.0) if doc_report["ela_result"] else 0.0
@@ -256,6 +285,7 @@ async def _run_full_analysis(
         if dna_res["suspicious"]:
             for match in dna_res["matches"]:
                 all_findings.append({
+                    "type": "FRAUD_DNA_MATCH",
                     "check_type": "FRAUD_DNA_MATCH",
                     "severity": "HIGH",
                     "confidence": match["similarity_score"] / 100.0,
@@ -282,19 +312,29 @@ async def _run_full_analysis(
         doc_report = document_reports[i]
 
         img_path = path
-        if ext in PDF_EXTENSIONS and doc_report.get("rendered_image_path"):
-            img_path = doc_report["rendered_image_path"]
+        if ext in PDF_EXTENSIONS:
+            # Skip JPEG/pixel-splicing checks on lossless PNGs rasterized from clean vector PDFs;
+            # digital PDFs are inspected structurally by pdf_forensics.
+            if doc_report.get("is_digital_pdf"):
+                continue
+            if doc_report.get("rendered_image_path"):
+                img_path = doc_report["rendered_image_path"]
+            else:
+                continue
         elif ext not in IMAGE_EXTENSIONS:
             continue
 
         ocr_text = doc_report.get("extracted_fields", {}).get("full_text", "")
         word_boxes = doc_report.get("word_boxes", [])
 
+        prev_dna_sig = (doc_report.get("tamper_result") or {}).get("dna_signature")
         tamper_res = run_advanced_tamper_detection(
             image_path=img_path,
             ocr_text=ocr_text if ocr_text else None,
             ocr_word_boxes=word_boxes if word_boxes else None,
         )
+        if prev_dna_sig:
+            tamper_res["dna_signature"] = prev_dna_sig
 
         doc_report["tamper_result"] = tamper_res
 
@@ -314,6 +354,36 @@ async def _run_full_analysis(
             })
 
     total_tamper_penalty = min(total_tamper_penalty, 40.0)
+
+    # ── LAYER 1.55: Editing Software & AI Model Attribution ────────────
+    from forensics.edit_source_detector import detect_edit_source
+    edit_attribution: list[dict[str, Any]] = []
+    for i, file_info in enumerate(saved_files):
+        doc_report = document_reports[i]
+        attr = detect_edit_source(
+            file_path=file_info["saved_path"],
+            ext=file_info["ext"],
+            pdf_forensics=doc_report.get("pdf_forensics"),
+            tamper_result=doc_report.get("tamper_result"),
+            insertion_anomalies=doc_report.get("insertion_anomalies"),
+        )
+        doc_report["edit_source_attribution"] = attr
+        edit_attribution.append({
+            "filename": file_info["original_name"],
+            "doc_type": doc_report["type"],
+            "attribution": attr,
+        })
+        if attr.get("edited_or_synthetic"):
+            all_findings.append({
+                "type": "EDIT_SOURCE_ATTRIBUTION",
+                "check_type": "EDIT_SOURCE_ATTRIBUTION",
+                "severity": "HIGH" if attr.get("is_ai_generated_or_edited") or attr.get("confidence", 0) >= 0.85 else "MEDIUM",
+                "confidence": attr.get("confidence", 0.7),
+                "detail": attr.get("summary", ""),
+                "document": file_info["original_name"],
+                "attributed_tool": attr.get("attributed_tool"),
+                "is_ai_generated_or_edited": attr.get("is_ai_generated_or_edited"),
+            })
 
     # ── LAYER 1.6: Face Verification ───────────────────────────────────
     face_verification: dict = {}
@@ -484,6 +554,7 @@ async def _run_full_analysis(
         case, all_findings, risk_scores,
         identity_verification=identity_verification,
         face_verification=face_verification,
+        edit_attribution=edit_attribution,
     )
 
     elapsed_ms = int((datetime.utcnow() - start_time).total_seconds() * 1000)
@@ -547,6 +618,7 @@ async def _run_full_analysis(
         },
 
         "ai_recommendation": ai_recommendation,
+        "edit_attribution": edit_attribution,
         "document_reports": document_reports,
         "graph_data": graph_result.get("graph_data", {"nodes": [], "links": []}),
         "consistency_matrix": consistency_result["consistency_matrix"],

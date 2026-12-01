@@ -34,12 +34,15 @@ DETECTED FORENSIC ANOMALIES & EVIDENTIARY FINDINGS:
 
 CROSS-DOCUMENT IDENTITY VERIFICATION:
 {identity_summary}
+
+TEXT / DOCUMENT EDITING TOOL & AI MODEL ATTRIBUTION:
+{edit_attribution_text}
 ==================================================================
 
 Write a professional, concise, structured 3-paragraph Underwriting Forensic Dossier for the Credit Committee:
 
 Paragraph 1: Summary of the deterministic verdict ({verdict}) and explanation of the final trust score ({overall_score:.1f}%). Point out the primary penalty drivers.
-Paragraph 2: Detailed explanation of specific forensic evidence (e.g. ELA tamper regions, copy-move cloning, PDF metadata gaps, identity field mismatches).
+Paragraph 2: Detailed explanation of specific forensic evidence (e.g. ELA tamper regions, copy-move cloning, PDF metadata gaps, identity field mismatches) and explicitly state which editing software (e.g., Adobe Photoshop, Canva, Adobe Acrobat) or AI model (e.g., OpenAI ChatGPT/DALL-E, Google Gemini/Imagen, Adobe Firefly, Stable Diffusion) was detected or inferred, along with the forensic signals supporting that attribution.
 Paragraph 3: Operational recommendation for the underwriter (e.g. immediate physical verification, original document demand, or approval step).
 
 Keep tone formal, objective, and authoritative. Do not use generic filler. Focus on exact evidence.

@@ -10,6 +10,7 @@ import io
 import logging
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import StreamingResponse
@@ -195,6 +196,14 @@ def _generate_pdf(case: dict, analysis: dict) -> bytes:
         pdf.cell(0, 7, f"  {i}. {filename} [{doc_type}]", ln=True)
         pdf.set_font("Helvetica", "", 9)
         pdf.cell(0, 6, f"     Authenticity Score: {doc.get('authenticity_score', 0):.1f}%", ln=True)
+        attr = doc.get("edit_source_attribution")
+        if attr:
+            pdf.cell(
+                0,
+                6,
+                f"     Edit / AI Attribution: {safe_str(attr.get('attributed_tool'))} ({int(attr.get('confidence', 0) * 100)}% - {safe_str(attr.get('detection_method'))})",
+                ln=True,
+            )
         if doc.get("pdf_forensics"):
             meta = doc["pdf_forensics"].get("metadata", {})
             if meta.get("producer"):

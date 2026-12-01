@@ -247,6 +247,7 @@ def generate_ai_recommendation(
     scores: dict[str, Any],
     identity_verification: dict | None = None,
     face_verification: dict | None = None,
+    edit_attribution: list[dict] | None = None,
 ) -> str:
     """
     Generate a natural-language underwriting narrative using Ollama/LLM.
@@ -279,6 +280,19 @@ def generate_ai_recommendation(
         for d in deductions if d.get("category") != "HARD_CAP"
     ) or "  No deductions applied."
 
+    edit_lines = []
+    for item in (edit_attribution or []):
+        attr = item.get("attribution", {})
+        if attr.get("edited_or_synthetic"):
+            signals = "; ".join(attr.get("evidence_signals", [])[:3])
+            edit_lines.append(
+                f"  • {item.get('filename', 'Document')}: {attr.get('attributed_tool')} "
+                f"[{'AI Model' if attr.get('is_ai_generated_or_edited') else 'Editing Software'} | "
+                f"Confidence: {int(attr.get('confidence', 0) * 100)}% | Method: {attr.get('detection_method')}]"
+                + (f" — Signals: {signals}" if signals else "")
+            )
+    edit_attribution_text = "\n".join(edit_lines) or "  No third-party editing software or AI model markers detected."
+
     prompt = UNDERWRITER_RECOMMENDATION_TEMPLATE.format(
         applicant_name=case_data.get("applicant_name", "Unknown"),
         loan_type=case_data.get("loan_type", "Home Loan"),
@@ -292,6 +306,7 @@ def generate_ai_recommendation(
         findings_text=findings_text,
         identity_summary=id_summary,
         deductions_text=deductions_text,
+        edit_attribution_text=edit_attribution_text,
     )
 
     return generate_text(prompt)

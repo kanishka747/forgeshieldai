@@ -98,28 +98,47 @@ def _fallback_narrative(prompt: str) -> str:
     lines = prompt.splitlines()
     verdict = "HOLD"
     score = "100.0"
+    edit_attributions: list[str] = []
+    in_edit_section = False
 
     for line in lines:
         if "DETERMINISTIC ENGINE VERDICT :" in line:
             verdict = line.split(":")[-1].strip()
-        if "FINAL AUTHENTICITY SCORE     :" in line:
+        elif "FINAL AUTHENTICITY SCORE     :" in line:
             score = line.split(":")[-1].strip()
+        elif "TEXT / DOCUMENT EDITING TOOL & AI MODEL ATTRIBUTION:" in line:
+            in_edit_section = True
+            continue
+        elif in_edit_section:
+            if line.startswith("==="):
+                in_edit_section = False
+            elif line.strip().startswith("•"):
+                edit_attributions.append(line.strip().lstrip("•").strip())
+
+    attribution_clause = ""
+    if edit_attributions:
+        attribution_clause = (
+            " Tool / AI Model Attribution: " + " | ".join(edit_attributions[:3]) + "."
+        )
 
     if verdict == "APPROVE":
         return (
             f"FORENSIC DOSSIER SUMMARY: The document package has passed all deterministic forensic checks with a final authenticity score of {score}. "
-            "No pixel-level Error Level Analysis (ELA) anomalies, copy-move cloning keypoints, or identity field discrepancies were detected. "
+            "No pixel-level Error Level Analysis (ELA) anomalies, copy-move cloning keypoints, or identity field discrepancies were detected."
+            f"{attribution_clause} "
             "Underwriter Recommendation: Proceed with loan processing subject to standard policy checks."
         )
     elif verdict == "REJECT":
         return (
             f"FORENSIC DOSSIER SUMMARY: The document package has been REJECTED by the deterministic forensic engine with a final authenticity score of {score}. "
-            "Severe forensic anomalies were identified during processing, including potential image tampering, structural PDF modifications, or critical identity mismatches across documents. "
+            "Severe forensic anomalies were identified during processing, including potential image tampering, structural PDF modifications, or critical identity mismatches across documents."
+            f"{attribution_clause} "
             "Underwriter Recommendation: Immediately REJECT application and flag for anti-fraud investigation."
         )
     else:
         return (
             f"FORENSIC DOSSIER SUMMARY: The document package requires MANUAL REVIEW (HOLD) with a final authenticity score of {score}. "
-            "Forensic evidence shows moderate anomalies or field inconsistencies that warrant physical verification. "
+            "Forensic evidence shows moderate anomalies or field inconsistencies that warrant physical verification."
+            f"{attribution_clause} "
             "Underwriter Recommendation: Request original physical documents and verify applicant credentials with issuing authorities."
         )
