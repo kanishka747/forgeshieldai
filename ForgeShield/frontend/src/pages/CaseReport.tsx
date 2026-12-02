@@ -31,7 +31,7 @@ function ScoreRing({ score, label, color, size = 120 }: { score: number; label: 
     <div style={{ textAlign: "center" }}>
       <div style={{ position: "relative", width: size, height: size, margin: "0 auto" }}>
         <svg width={size} height={size} style={{ transform: "rotate(-90deg)" }}>
-          <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth={8} />
+          <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="var(--track-bg)" strokeWidth={8} />
           <motion.circle
             cx={size/2} cy={size/2} r={r}
             fill="none" stroke={color} strokeWidth={8}
@@ -133,7 +133,7 @@ function AuditTimeline({
                     padding: "8px 12px",
                     fontSize: 12,
                     borderRadius: 6,
-                    background: "rgba(255,255,255,0.02)",
+                    background: "var(--bg-surface-alt)",
                     border: "1px solid var(--border-subtle)",
                     color: "var(--text-primary)",
                     resize: "vertical"
@@ -541,7 +541,7 @@ export default function CaseReport({ caseId, onBack }: Props) {
                     <div style={{ fontWeight: 800, fontSize: 14, letterSpacing: "0.05em", color: "var(--indigo-light)", textTransform: "uppercase", marginBottom: 12 }}>
                       🔍 Deterministic Forensic Score Audit Trail (Penalty Engine)
                     </div>
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14, background: "rgba(255,255,255,0.03)", padding: 12, borderRadius: 8 }}>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14, background: "var(--bg-subtle)", padding: 12, borderRadius: 8, border: "1px solid var(--border-subtle)" }}>
                       <div>
                         <div style={{ fontSize: 11, color: "var(--text-muted)" }}>AUTHENTICITY BASELINE</div>
                         <div style={{ fontSize: 18, fontWeight: 900, color: "var(--approve)" }}>100.0%</div>

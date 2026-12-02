@@ -417,7 +417,11 @@ export default function LoginPage({ onAuthenticated, theme, onToggleTheme }: Log
         {/* Header toolbar */}
         <div style={{ position: "absolute", top: 24, right: 24, display: "flex", alignItems: "center", gap: 10 }}>
           <button
+            type="button"
             onClick={onToggleTheme}
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            aria-pressed={theme === "dark"}
+            title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
             style={{
               width: 44, height: 24,
               borderRadius: 20,

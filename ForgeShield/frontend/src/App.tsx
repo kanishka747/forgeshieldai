@@ -38,7 +38,14 @@ export default function App() {
   const [authReady, setAuthReady] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
   const [page, setPage] = useState<AppPage>({ name: "landing" });
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [theme, setTheme] = useState<"dark" | "light">(() => {
+    try {
+      const saved = localStorage.getItem("fs_theme");
+      return saved === "light" || saved === "dark" ? saved : "dark";
+    } catch {
+      return "dark";
+    }
+  });
 
   /* Session state */
   const [secondsRemaining, setSecondsRemaining] = useState<number>(900); // 15 min default
@@ -53,9 +60,18 @@ export default function App() {
     });
   }, []);
 
-  /* ── Apply theme to root ───────────────────────────────────── */
+  /* ── Apply and persist theme to root ───────────────────────── */
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
+    try {
+      localStorage.setItem("fs_theme", theme);
+    } catch {
+      // Ignore storage errors in restricted browsing modes
+    }
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute("content", theme === "dark" ? "#070b14" : "#f6f8fc");
+    }
   }, [theme]);
 
   const handleAutoLogout = useCallback(() => {
@@ -332,12 +348,11 @@ export default function App() {
 
           <button
             onClick={() => navigate({ name: "landing" })}
+            className="sidebar-nav-btn"
             style={{
-              width: "100%", display: "flex", alignItems: "center", gap: "12px",
-              padding: "9px 12px", borderRadius: "8px", border: "none",
-              cursor: "pointer", fontSize: "13px", fontWeight: 400,
-              marginBottom: "4px", background: "transparent", color: "var(--text-muted)",
-              borderLeft: "2px solid transparent",
+              padding: "9px 12px",
+              fontSize: "13px",
+              color: "var(--text-muted)",
             }}
           >
             ← Home
@@ -346,16 +361,7 @@ export default function App() {
           {/* Standard menu items */}
           <button
             onClick={() => navigate({ name: "dashboard" })}
-            style={{
-              width: "100%", display: "flex", alignItems: "center", gap: "12px",
-              padding: "10px 12px", borderRadius: "8px", border: "none",
-              cursor: "pointer", fontSize: "14px",
-              fontWeight: isActive("dashboard") ? 600 : 400,
-              marginBottom: "4px",
-              background: isActive("dashboard") ? "rgba(99,102,241,0.12)" : "transparent",
-              color: isActive("dashboard") ? "var(--indigo-light)" : "var(--text-secondary)",
-              borderLeft: isActive("dashboard") ? "2px solid var(--indigo)" : "2px solid transparent",
-            }}
+            className={`sidebar-nav-btn ${isActive("dashboard") ? "active" : ""}`}
           >
             <LayoutDashboard size={18} />
             Dashboard
@@ -364,15 +370,10 @@ export default function App() {
           {/* New Case (Enforce RBAC Auditor Block) */}
           <button
             onClick={() => navigate({ name: "new-case" })}
+            className={`sidebar-nav-btn ${isActive("new-case") ? "active" : ""}`}
             style={{
-              width: "100%", display: "flex", alignItems: "center", gap: "12px",
-              padding: "10px 12px", borderRadius: "8px", border: "none",
-              cursor: isAuditor ? "not-allowed" : "pointer", fontSize: "14px",
-              fontWeight: isActive("new-case") ? 600 : 400,
-              marginBottom: "4px",
-              background: isActive("new-case") ? "rgba(99,102,241,0.12)" : "transparent",
-              color: isAuditor ? "var(--text-muted)" : isActive("new-case") ? "var(--indigo-light)" : "var(--text-secondary)",
-              borderLeft: isActive("new-case") ? "2px solid var(--indigo)" : "2px solid transparent",
+              cursor: isAuditor ? "not-allowed" : "pointer",
+              color: isAuditor ? "var(--text-muted)" : undefined,
               opacity: isAuditor ? 0.6 : 1,
             }}
             title={isAuditor ? "New case uploads are blocked for Read-Only Auditors" : "Open case entry form"}
@@ -389,16 +390,7 @@ export default function App() {
 
           <button
             onClick={() => navigate({ name: "quick-scan" })}
-            style={{
-              width: "100%", display: "flex", alignItems: "center", gap: "12px",
-              padding: "10px 12px", borderRadius: "8px", border: "none",
-              cursor: "pointer", fontSize: "14px",
-              fontWeight: isActive("quick-scan") ? 600 : 400,
-              marginBottom: "4px",
-              background: isActive("quick-scan") ? "rgba(99,102,241,0.12)" : "transparent",
-              color: isActive("quick-scan") ? "var(--indigo-light)" : "var(--text-secondary)",
-              borderLeft: isActive("quick-scan") ? "2px solid var(--indigo)" : "2px solid transparent",
-            }}
+            className={`sidebar-nav-btn ${isActive("quick-scan") ? "active" : ""}`}
           >
             <ScanSearch size={18} />
             Quick Doc Scanner
@@ -406,16 +398,7 @@ export default function App() {
 
           <button
             onClick={() => navigate({ name: "executive" })}
-            style={{
-              width: "100%", display: "flex", alignItems: "center", gap: "12px",
-              padding: "10px 12px", borderRadius: "8px", border: "none",
-              cursor: "pointer", fontSize: "14px",
-              fontWeight: isActive("executive") ? 600 : 400,
-              marginBottom: "4px",
-              background: isActive("executive") ? "rgba(99,102,241,0.12)" : "transparent",
-              color: isActive("executive") ? "var(--indigo-light)" : "var(--text-secondary)",
-              borderLeft: isActive("executive") ? "2px solid var(--indigo)" : "2px solid transparent",
-            }}
+            className={`sidebar-nav-btn ${isActive("executive") ? "active" : ""}`}
           >
             <BarChart3 size={18} />
             Executive View
@@ -423,16 +406,7 @@ export default function App() {
 
           <button
             onClick={() => navigate({ name: "geo" })}
-            style={{
-              width: "100%", display: "flex", alignItems: "center", gap: "12px",
-              padding: "10px 12px", borderRadius: "8px", border: "none",
-              cursor: "pointer", fontSize: "14px",
-              fontWeight: isActive("geo") ? 600 : 400,
-              marginBottom: "4px",
-              background: isActive("geo") ? "rgba(99,102,241,0.12)" : "transparent",
-              color: isActive("geo") ? "var(--indigo-light)" : "var(--text-secondary)",
-              borderLeft: isActive("geo") ? "2px solid var(--indigo)" : "2px solid transparent",
-            }}
+            className={`sidebar-nav-btn ${isActive("geo") ? "active" : ""}`}
           >
             <MapPin size={18} />
             Geo Intelligence
@@ -440,16 +414,7 @@ export default function App() {
 
           <button
             onClick={() => navigate({ name: "graph" })}
-            style={{
-              width: "100%", display: "flex", alignItems: "center", gap: "12px",
-              padding: "10px 12px", borderRadius: "8px", border: "none",
-              cursor: "pointer", fontSize: "14px",
-              fontWeight: isActive("graph") ? 600 : 400,
-              marginBottom: "4px",
-              background: isActive("graph") ? "rgba(99,102,241,0.12)" : "transparent",
-              color: isActive("graph") ? "var(--indigo-light)" : "var(--text-secondary)",
-              borderLeft: isActive("graph") ? "2px solid var(--indigo)" : "2px solid transparent",
-            }}
+            className={`sidebar-nav-btn ${isActive("graph") ? "active" : ""}`}
           >
             <Share2 size={18} />
             Relationship Graph
@@ -459,19 +424,10 @@ export default function App() {
           {isAdmin && (
             <button
               onClick={() => navigate({ name: "admin-logs" })}
-              style={{
-                width: "100%", display: "flex", alignItems: "center", gap: "12px",
-                padding: "10px 12px", borderRadius: "8px", border: "none",
-                cursor: "pointer", fontSize: "14px",
-                fontWeight: isActive("admin-logs") ? 600 : 400,
-                marginBottom: "4px",
-                background: isActive("admin-logs") ? "rgba(239,68,68,0.08)" : "transparent",
-                color: isActive("admin-logs") ? "#fca5a5" : "var(--text-secondary)",
-                borderLeft: isActive("admin-logs") ? "2px solid #ef4444" : "2px solid transparent",
-              }}
+              className={`sidebar-nav-btn danger ${isActive("admin-logs") ? "active" : ""}`}
             >
               <ShieldAlert size={18} color="#ef4444" />
-              <span style={{ color: isActive("admin-logs") ? "#ef4444" : "var(--text-secondary)" }}>Audit Logs</span>
+              <span>Audit Logs</span>
             </button>
           )}
         </nav>
@@ -481,7 +437,7 @@ export default function App() {
           {/* Expiry Countdown Widget */}
           <div style={{
             display: "flex", alignItems: "center", gap: 6,
-            background: secondsRemaining <= 300 ? "#ef444410" : "rgba(99,102,241,0.06)",
+            background: secondsRemaining <= 300 ? "#ef444410" : "rgba(37, 99, 235, 0.08)",
             border: `1px solid ${secondsRemaining <= 300 ? "#ef444430" : "var(--border-subtle)"}`,
             padding: "8px 10px", borderRadius: 8, marginBottom: 12
           }}>
@@ -499,7 +455,11 @@ export default function App() {
               {theme === "dark" ? "Dark Mode" : "Light Mode"}
             </span>
             <button
+              type="button"
               onClick={toggleTheme}
+              aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+              aria-pressed={theme === "dark"}
+              title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
               style={{
                 width: 44, height: 24,
                 borderRadius: 20,

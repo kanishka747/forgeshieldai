@@ -465,7 +465,10 @@ export default function LandingPage({ onEnter, theme, onToggleTheme }: LandingPa
           {/* Theme Toggle */}
           <button
             id="theme-toggle"
+            type="button"
             onClick={onToggleTheme}
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            aria-pressed={theme === "dark"}
             title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
             style={{
               width: 52, height: 28,

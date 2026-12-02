@@ -27,6 +27,15 @@ interface Props {
   onNewCase: () => void;
 }
 
+const CHART_TOOLTIP_STYLE = {
+  background: "var(--tooltip-bg)",
+  borderColor: "var(--border-default)",
+  borderRadius: 10,
+  boxShadow: "var(--shadow-card)",
+  color: "var(--text-primary)",
+  fontSize: 11,
+};
+
 function StatCard({ label, value, sub, color, icon: Icon }: {
   label: string; value: string | number; sub?: string; color: string; icon: any;
 }) {
@@ -272,10 +281,10 @@ export default function Dashboard({ onOpenCase, onNewCase }: Props) {
               </div>
               <ResponsiveContainer width="100%" height="88%">
                 <BarChart data={MONTHLY_APPLICATIONS} margin={{ top: 5, right: 5, left: -25, bottom: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--grid-stroke)" />
                   <XAxis dataKey="month" tick={{ fill: 'var(--text-muted)', fontSize: 10 }} />
                   <YAxis tick={{ fill: 'var(--text-muted)', fontSize: 10 }} />
-                  <Tooltip contentStyle={{ background: 'var(--bg-card)', borderColor: 'var(--border-default)', fontSize: 11 }} />
+                  <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
                   <Legend wrapperStyle={{ fontSize: 10 }} />
                   <Bar dataKey="applications" name="Total" fill="var(--indigo)" radius={[4, 4, 0, 0]} />
                   <Bar dataKey="approved" name="Approved" fill="var(--approve)" radius={[4, 4, 0, 0]} />
@@ -292,10 +301,10 @@ export default function Dashboard({ onOpenCase, onNewCase }: Props) {
               </div>
               <ResponsiveContainer width="100%" height="88%">
                 <LineChart data={FRAUD_DETECTION_TREND} margin={{ top: 5, right: 5, left: -25, bottom: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--grid-stroke)" />
                   <XAxis dataKey="month" tick={{ fill: 'var(--text-muted)', fontSize: 10 }} />
                   <YAxis tick={{ fill: 'var(--text-muted)', fontSize: 10 }} />
-                  <Tooltip contentStyle={{ background: 'var(--bg-card)', borderColor: 'var(--border-default)', fontSize: 11 }} />
+                  <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
                   <Legend wrapperStyle={{ fontSize: 10 }} />
                   <Line type="monotone" dataKey="fraudDetected" name="Alerts Confirmed" stroke="var(--reject)" strokeWidth={2} dot={{ r: 3 }} />
                   <Line type="monotone" dataKey="fraudPrevented" name="Value Shielded" stroke="var(--approve)" strokeWidth={2} dot={{ r: 3 }} />
@@ -326,7 +335,7 @@ export default function Dashboard({ onOpenCase, onNewCase }: Props) {
                           <Cell key={`cell-${index}`} fill={entry.color} />
                         ))}
                       </Pie>
-                      <Tooltip formatter={(v) => [`${v} applications`, 'Count']} contentStyle={{ background: 'var(--bg-card)', borderColor: 'var(--border-default)', fontSize: 11 }} />
+                      <Tooltip formatter={(v) => [`${v} applications`, 'Count']} contentStyle={CHART_TOOLTIP_STYLE} />
                     </PieChart>
                   </ResponsiveContainer>
                 </div>
@@ -352,10 +361,10 @@ export default function Dashboard({ onOpenCase, onNewCase }: Props) {
               </div>
               <ResponsiveContainer width="100%" height="88%">
                 <BarChart data={INDUSTRY_APPLICATIONS} layout="vertical" margin={{ top: 5, right: 5, left: 15, bottom: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--grid-stroke)" />
                   <XAxis type="number" tick={{ fill: 'var(--text-muted)', fontSize: 10 }} />
                   <YAxis dataKey="industry" type="category" tick={{ fill: 'var(--text-muted)', fontSize: 10 }} width={80} />
-                  <Tooltip contentStyle={{ background: 'var(--bg-card)', borderColor: 'var(--border-default)', fontSize: 11 }} />
+                  <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
                   <Legend wrapperStyle={{ fontSize: 10 }} />
                   <Bar dataKey="applications" name="Applications" fill="var(--indigo)" radius={[0, 4, 4, 0]} />
                   <Bar dataKey="riskScore" name="Industry Risk" fill="var(--hold)" radius={[0, 4, 4, 0]} />
@@ -371,10 +380,10 @@ export default function Dashboard({ onOpenCase, onNewCase }: Props) {
               </div>
               <ResponsiveContainer width="100%" height="88%">
                 <AreaChart data={GST_SALES_TREND} margin={{ top: 5, right: 5, left: -25, bottom: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--grid-stroke)" />
                   <XAxis dataKey="month" tick={{ fill: 'var(--text-muted)', fontSize: 10 }} />
                   <YAxis tick={{ fill: 'var(--text-muted)', fontSize: 10 }} />
-                  <Tooltip contentStyle={{ background: 'var(--bg-card)', borderColor: 'var(--border-default)', fontSize: 11 }} />
+                  <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
                   <Legend wrapperStyle={{ fontSize: 10 }} />
                   <Area type="monotone" dataKey="reported" name="GST Reported" stroke="var(--indigo)" fill="rgba(99,102,241,0.15)" strokeWidth={1.5} />
                   <Area type="monotone" dataKey="actual" name="Actual Bank Verified" stroke="var(--approve)" fill="rgba(16,185,129,0.15)" strokeWidth={1.5} />
@@ -390,10 +399,10 @@ export default function Dashboard({ onOpenCase, onNewCase }: Props) {
               </div>
               <ResponsiveContainer width="100%" height="88%">
                 <ComposedChart data={BANKING_CASH_FLOW} margin={{ top: 5, right: 5, left: -25, bottom: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--grid-stroke)" />
                   <XAxis dataKey="month" tick={{ fill: 'var(--text-muted)', fontSize: 10 }} />
                   <YAxis tick={{ fill: 'var(--text-muted)', fontSize: 10 }} />
-                  <Tooltip contentStyle={{ background: 'var(--bg-card)', borderColor: 'var(--border-default)', fontSize: 11 }} />
+                  <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
                   <Legend wrapperStyle={{ fontSize: 10 }} />
                   <Bar dataKey="inflow" name="Inflow" fill="rgba(34,211,238,0.6)" radius={[4, 4, 0, 0]} />
                   <Bar dataKey="outflow" name="Outflow" fill="rgba(244,63,94,0.6)" radius={[4, 4, 0, 0]} />
@@ -410,10 +419,10 @@ export default function Dashboard({ onOpenCase, onNewCase }: Props) {
               </div>
               <ResponsiveContainer width="100%" height="88%">
                 <BarChart data={DEFAULT_PROB_DISTRIBUTION} margin={{ top: 5, right: 5, left: -25, bottom: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--grid-stroke)" />
                   <XAxis dataKey="range" tick={{ fill: 'var(--text-muted)', fontSize: 10 }} />
                   <YAxis tick={{ fill: 'var(--text-muted)', fontSize: 10 }} />
-                  <Tooltip contentStyle={{ background: 'var(--bg-card)', borderColor: 'var(--border-default)', fontSize: 11 }} />
+                  <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
                   <Bar dataKey="count" name="Case Count" fill="#ec4899" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
@@ -427,10 +436,10 @@ export default function Dashboard({ onOpenCase, onNewCase }: Props) {
               </div>
               <ResponsiveContainer width="100%" height="88%">
                 <AreaChart data={TRUST_SCORE_DISTRIBUTION} margin={{ top: 5, right: 5, left: -25, bottom: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--grid-stroke)" />
                   <XAxis dataKey="month" tick={{ fill: 'var(--text-muted)', fontSize: 10 }} />
                   <YAxis tick={{ fill: 'var(--text-muted)', fontSize: 10 }} />
-                  <Tooltip contentStyle={{ background: 'var(--bg-card)', borderColor: 'var(--border-default)', fontSize: 11 }} />
+                  <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
                   <Legend wrapperStyle={{ fontSize: 10 }} />
                   <Area type="monotone" dataKey="avgTrust" name="Avg Trust Score" stroke="#3b82f6" fill="rgba(59,130,246,0.15)" strokeWidth={1.5} />
                   <Area type="monotone" dataKey="highTrust" name="Upper Quartile" stroke="#10b981" fill="rgba(16,185,129,0.05)" strokeWidth={1.5} />
@@ -457,14 +466,14 @@ export default function Dashboard({ onOpenCase, onNewCase }: Props) {
                   onChange={(e) => setSearch(e.target.value)}
                   style={{
                     width: "100%", padding: "6px 12px 6px 30px", borderRadius: 8,
-                    border: "1px solid var(--border-default)", background: "rgba(0,0,0,0.1)",
+                    border: "1px solid var(--border-subtle)", background: "var(--bg-surface-alt)",
                     color: "var(--text-primary)", fontSize: 12
                   }}
                 />
               </div>
 
               {/* Filter tabs */}
-              <div style={{ display: "flex", gap: 4, background: "rgba(255,255,255,0.03)", padding: 3, borderRadius: 8, border: "1px solid var(--border-subtle)" }}>
+              <div style={{ display: "flex", gap: 4, background: "var(--bg-subtle)", padding: 3, borderRadius: 8, border: "1px solid var(--border-subtle)" }}>
                 {(["ALL", "PENDING", "APPROVE", "HOLD", "REJECT"] as const).map((f) => (
                   <button
                     key={f}
@@ -538,8 +547,8 @@ export default function Dashboard({ onOpenCase, onNewCase }: Props) {
                 key={n.id}
                 style={{
                   padding: 12,
-                  background: n.read ? "rgba(255,255,255,0.02)" : "rgba(239, 68, 68, 0.05)",
-                  border: `1px solid ${n.read ? "rgba(255,255,255,0.05)" : "rgba(239,68,68,0.2)"}`,
+                  background: n.read ? "var(--bg-subtle)" : "rgba(239, 68, 68, 0.07)",
+                  border: `1px solid ${n.read ? "var(--border-subtle)" : "rgba(239,68,68,0.24)"}`,
                   borderRadius: 10,
                   display: "flex",
                   flexDirection: "column",
